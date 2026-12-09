@@ -1,0 +1,75 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Aether Wardrobe: visible equipped armor, transmog, modular part toggles and
+    Genshin-inspired SpringBone secondary physics accessories on Aether Nano.
+    100% standalone & decoupled from Aether.Mods.Kinesis (binds at runtime).
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Aether.Mods.Wardrobe</AssemblyName>
+    <RootNamespace>Aether.Mods.Wardrobe</RootNamespace>
+    <Nullable>disable</Nullable>
+    <Version>0.9.3</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Aether.Nano\Aether.Nano.csproj" Private="false" />
+    <EmbeddedResource Include="icon.png" />
+    <EmbeddedResource Include="Resources\peasant_meshes.bin" />
+    <EmbeddedResource Include="Resources\peasant_albedo.png" />
+    <EmbeddedResource Include="Resources\wardrobe_armors.bin" />
+    <EmbeddedResource Include="Resources\ubc_meshes.bin" />
+    <EmbeddedResource Include="Resources\ubc_hair1.png" />
+    <EmbeddedResource Include="Resources\ubc_hair2.png" />
+    <EmbeddedResource Include="Resources\ubc_body_f.png" />
+    <EmbeddedResource Include="Resources\ubc_body_m.png" />
+    <EmbeddedResource Include="Resources\ubc_eyes.png" />
+    <EmbeddedResource Include="Resources\dragon_armor_set.bin" />
+    <EmbeddedResource Include="Resources\dragon_helm_bc.jpg" />
+    <EmbeddedResource Include="Resources\dragon_helm_n.png" />
+    <EmbeddedResource Include="Resources\dragon_helm_ms.png" />
+    <EmbeddedResource Include="Resources\dragon_armor_f_bc.jpg" />
+    <EmbeddedResource Include="Resources\dragon_armor_f_n.png" />
+    <EmbeddedResource Include="Resources\dragon_armor_f_ms.png" />
+    <EmbeddedResource Include="Resources\dragon_armor_m_bc.jpg" />
+    <EmbeddedResource Include="Resources\dragon_armor_m_n.png" />
+    <EmbeddedResource Include="Resources\dragon_armor_m_ms.png" />
+    <EmbeddedResource Include="Resources\dragon_pants_f_bc.jpg" />
+    <EmbeddedResource Include="Resources\dragon_pants_f_n.png" />
+    <EmbeddedResource Include="Resources\dragon_pants_f_ms.png" />
+    <EmbeddedResource Include="Resources\dragon_pants_m_bc.jpg" />
+    <EmbeddedResource Include="Resources\dragon_pants_m_n.png" />
+    <EmbeddedResource Include="Resources\dragon_pants_m_ms.png" />
+    <EmbeddedResource Include="Resources\dragon_boots_f_bc.jpg" />
+    <EmbeddedResource Include="Resources\dragon_boots_f_n.png" />
+    <EmbeddedResource Include="Resources\dragon_boots_f_ms.png" />
+    <EmbeddedResource Include="Resources\dragon_boots_m_bc.jpg" />
+    <EmbeddedResource Include="Resources\dragon_boots_m_n.png" />
+    <EmbeddedResource Include="Resources\dragon_boots_m_ms.png" />
+    <EmbeddedResource Include="Resources\warrior_armor_set.bin" />
+    <EmbeddedResource Include="Resources\warrior_helm_f_bc.jpg" />
+    <EmbeddedResource Include="Resources\warrior_helm_f_n.png" />
+    <EmbeddedResource Include="Resources\warrior_helm_f_ms.png" />
+    <EmbeddedResource Include="Resources\warrior_helm_m_bc.jpg" />
+    <EmbeddedResource Include="Resources\warrior_helm_m_n.png" />
+    <EmbeddedResource Include="Resources\warrior_helm_m_ms.png" />
+    <EmbeddedResource Include="Resources\warrior_armor_f_bc.jpg" />
+    <EmbeddedResource Include="Resources\warrior_armor_f_n.png" />
+    <EmbeddedResource Include="Resources\warrior_armor_f_ms.png" />
+    <EmbeddedResource Include="Resources\warrior_armor_m_bc.jpg" />
+    <EmbeddedResource Include="Resources\warrior_armor_m_n.png" />
+    <EmbeddedResource Include="Resources\warrior_armor_m_ms.png" />
+    <EmbeddedResource Include="Resources\warrior_pants_f_bc.jpg" />
+    <EmbeddedResource Include="Resources\warrior_pants_f_n.png" />
+    <EmbeddedResource Include="Resources\warrior_pants_f_ms.png" />
+    <EmbeddedResource Include="Resources\warrior_pants_m_bc.jpg" />
+    <EmbeddedResource Include="Resources\warrior_pants_m_n.png" />
+    <EmbeddedResource Include="Resources\warrior_pants_m_ms.png" />
+    <EmbeddedResource Include="Resources\warrior_boots_f_bc.jpg" />
+    <EmbeddedResource Include="Resources\warrior_boots_f_n.png" />
+    <EmbeddedResource Include="Resources\warrior_boots_f_ms.png" />
+    <EmbeddedResource Include="Resources\warrior_boots_m_bc.jpg" />
+    <EmbeddedResource Include="Resources\warrior_boots_m_n.png" />
+    <EmbeddedResource Include="Resources\warrior_boots_m_ms.png" />
+  </ItemGroup>
+  <Import Project="..\..\GameReferences.props" />
+</Project>
