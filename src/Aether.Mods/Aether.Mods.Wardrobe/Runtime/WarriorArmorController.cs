@@ -508,44 +508,23 @@ namespace Aether.Mods.Wardrobe
 
             try
             {
-                Assembly asm = typeof(WarriorArmorController).Assembly;
-                string resName = null;
-                foreach (string n in asm.GetManifestResourceNames())
-                {
-                    if (n.EndsWith(fileName, StringComparison.OrdinalIgnoreCase))
-                    {
-                        resName = n;
-                        break;
-                    }
-                }
-                if (resName == null) return null;
+                byte[] bytes = WardrobeAssetLoader.ReadAssetBytes(fileName);
+                if (bytes == null || bytes.Length == 0) return null;
 
-                using (Stream s = asm.GetManifestResourceStream(resName))
+                var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true, linear)
                 {
-                    if (s == null) return null;
-                    byte[] bytes = new byte[s.Length];
-                    int read = 0;
-                    while (read < bytes.Length)
-                    {
-                        int n = s.Read(bytes, read, bytes.Length - read);
-                        if (n <= 0) break;
-                        read += n;
-                    }
-                    var tex = new Texture2D(2, 2, TextureFormat.RGBA32, true, linear)
-                    {
-                        name = fileName,
-                        hideFlags = HideFlags.HideAndDontSave,
-                        wrapMode = TextureWrapMode.Clamp,
-                        filterMode = FilterMode.Bilinear
-                    };
-                    if (tex.LoadImage(bytes, false))
-                    {
-                        tex.Apply(true, true);
-                        _texCache[fileName] = tex;
-                        return tex;
-                    }
-                    UObject.Destroy(tex);
+                    name = fileName,
+                    hideFlags = HideFlags.HideAndDontSave,
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear
+                };
+                if (tex.LoadImage(bytes, false))
+                {
+                    tex.Apply(true, true);
+                    _texCache[fileName] = tex;
+                    return tex;
                 }
+                UObject.Destroy(tex);
             }
             catch { }
             return null;
@@ -559,19 +538,7 @@ namespace Aether.Mods.Wardrobe
 
             try
             {
-                Assembly asm = typeof(WarriorArmorController).Assembly;
-                string resName = null;
-                foreach (string n in asm.GetManifestResourceNames())
-                {
-                    if (n.EndsWith("warrior_armor_set.bin", StringComparison.OrdinalIgnoreCase))
-                    {
-                        resName = n;
-                        break;
-                    }
-                }
-                if (resName == null) return;
-
-                using (Stream raw = asm.GetManifestResourceStream(resName))
+                using (Stream raw = WardrobeAssetLoader.OpenAssetStream("warrior_armor_set.bin"))
                 {
                     if (raw == null) return;
                     byte[] hdr = new byte[2];

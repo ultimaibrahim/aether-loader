@@ -65,7 +65,7 @@ namespace Aether.Mods.Wardrobe
         /// Applies part visibility and armor style materials. Returns true if any renderer visibility changed.
         /// </summary>
         public bool Apply(PlayerRigBinder rig, WardrobeLoadout loadout, bool bodyVisible, OutfitMeshSwapper meshSwapper,
-            bool has3dHeadGear, bool has3dTorso = false, bool has3dLegs = false, bool has3dBoots = false, bool isFullBodyActive = false)
+            bool has3dHeadGear, bool has3dTorso = false, bool has3dLegs = false, bool has3dBoots = false, bool isFullBodyActive = false, bool has3dArms = false)
         {
             if (rig == null || !rig.IsBound) return false;
 
@@ -112,8 +112,9 @@ namespace Aether.Mods.Wardrobe
             bool hideHood = WardrobeConfig.HideHood.Value || peasantActive || has3dHeadGear;
             bool hidePauldrons = WardrobeConfig.HidePauldrons.Value || peasantActive || has3dTorso;
             bool hideBelts = WardrobeConfig.HideBelts.Value || peasantActive || has3dTorso || has3dLegs;
-            bool hideBracers = WardrobeConfig.HideBracers.Value || peasantActive;
+            bool hideBracers = WardrobeConfig.HideBracers.Value || peasantActive || has3dArms;
             bool hideVanillaTorso = has3dTorso;
+            bool hideVanillaArms = has3dArms;
             bool hideVanillaLegs = has3dLegs;
             bool hideVanillaBoots = has3dBoots;
             bool trimVanillaSkirt = (has3dTorso || has3dLegs) && !peasantActive && !isFullBodyActive;
@@ -135,6 +136,7 @@ namespace Aether.Mods.Wardrobe
                     || (role == BodyPartRole.Belt && hideBelts)
                     || (role == BodyPartRole.Bracers && hideBracers)
                     || (role == BodyPartRole.Torso && hideVanillaTorso)
+                    || (role == BodyPartRole.Arms && hideVanillaArms)
                     || (role == BodyPartRole.Legs && hideVanillaLegs)
                     || (role == BodyPartRole.Boots && hideVanillaBoots);
 

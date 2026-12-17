@@ -116,7 +116,8 @@ namespace Aether.Mods.Wardrobe
             }
         }
 
-        public void Tick(Transform modelRoot, Vector3 worldVelocity, bool flying, bool swimming, float dt)
+        public void Tick(Transform modelRoot, Vector3 worldVelocity, bool flying, bool swimming, float dt,
+            float thighFlexDegL = 0f, float thighFlexDegR = 0f)
         {
             if (_mesh == null || !HasActiveVertices || modelRoot == null || dt <= 1e-5f)
                 return;
@@ -227,19 +228,24 @@ namespace Aether.Mods.Wardrobe
             else
             {
                 targetHem = new Vector3(
-                    -localVel.x * 0.0055f - yawRateRad * 0.0035f + breezeX * (0.004f + flightFactor * 0.009f),
-                    Mathf.Clamp(-localVel.y * 0.006f + horizSpd * 0.0018f, -0.015f, 0.024f),
-                    -localVel.z * (0.006f + flightFactor * 0.003f) - flightFactor * 0.012f);
-                hemHalfLife = Mathf.Lerp(0.075f, 0.052f, flightFactor);
-                hemMaxM = Mathf.Lerp(0.026f, 0.038f, flightFactor);
+                    -localVel.x * 0.0110f - yawRateRad * 0.0085f + breezeX * (0.005f + flightFactor * 0.012f),
+                    Mathf.Clamp(-localVel.y * 0.0115f + horizSpd * 0.0038f, -0.022f, 0.036f),
+                    -localVel.z * (0.0115f + flightFactor * 0.0055f) - flightFactor * 0.020f);
+                hemHalfLife = Mathf.Lerp(0.080f, 0.052f, flightFactor);
+                hemMaxM = Mathf.Lerp(0.044f, 0.058f, flightFactor);
             }
             StepSpring(ref _hem, targetHem, hemHalfLife, hemMaxM, cdt);
 
             // High-speed aerodynamic flutter & underwater gentle wave amplitudes (in meters)
             float ropeFlutterAmp = swimming ? 0.0055f : (0.0012f + flightFactor * 0.0110f);
             float collarFlutterAmp = swimming ? 0.0030f : (flightFactor * flightFactor * 0.0075f);
-            float hemFlutterAmp = swimming ? 0.0040f : (0.0010f + flightFactor * 0.0065f);
+            float hemFlutterAmp = swimming ? 0.0050f : (0.0018f + flightFactor * 0.0085f);
             float flutterRate = swimming ? 2.1f : (6.5f + flightFactor * 14.5f);
+
+            // Automatic thigh-flexion flare for hanging tassets (opens side panels organically when running/jumping!)
+            float flareL = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(8f, 82f, thighFlexDegL));
+            float flareR = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(8f, 82f, thighFlexDegR));
+            bool hasFlare = (flareL > 0.005f || flareR > 0.005f);
 
             // Convert Unity modelRoot-local meters (+X right, +Y up, +Z forward) -> Block Story raw Z-up 1/100 (+X right, -Y forward, +Z up)
             Vector3 ropeRaw = ToRawOffset(_rope.OffsetMeters);
@@ -272,10 +278,25 @@ namespace Aether.Mods.Wardrobe
                 float fy = Mathf.Cos(phase * 1.27f) * flRaw * 0.75f;
                 float fz = Mathf.Sin(phase * 0.83f + 1.1f) * flRaw * 0.65f;
 
-                workV[vi] = new Vector3(
-                    bv.x + off.x * w + fx,
-                    bv.y + off.y * w + fy,
-                    bv.z + off.z * w + fz);
+                float tx = bv.x + off.x * w + fx;
+                float ty = bv.y + off.y * w + fy;
+                float tz = bv.z + off.z * w + fz;
+
+                if (hasFlare && ch == ChannelHem)
+                {
+                    // Raw Z-up 1/100: -X = left thigh_l, +X = right thigh_r, -Y = forward, +Z = up
+                    float flSide = bv.x < -0.00025f ? flareL : (bv.x > 0.00025f ? flareR : 0.5f * (flareL + flareR));
+                    if (flSide > 0.005f)
+                    {
+                        float sgnX = bv.x < 0f ? -1f : 1f;
+                        float wf = flSide * w * RawPerMeter;
+                        tx += sgnX * 0.042f * wf; // swing tasset outward away from raised thigh
+                        ty -= 0.028f * wf;        // follow thigh forward (-Y)
+                        tz += 0.018f * wf;        // natural pendulum arc lift (+Z)
+                    }
+                }
+
+                workV[vi] = new Vector3(tx, ty, tz);
             }
 
             _mesh.vertices = workV;

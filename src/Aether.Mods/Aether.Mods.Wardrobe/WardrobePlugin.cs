@@ -11,7 +11,7 @@ namespace Aether.Mods.Wardrobe
     /// Consumes Aether.Mods.Kinesis.KinesisRigBridge via lightweight reflection (see KINESIS_WARDROBE_CONTRACT.md)
     /// and falls back cleanly to PlayerRigBinder if Kinesis is absent.
     /// </summary>
-    [BepInPlugin(Guid, "Aether Wardrobe", "0.9.3")]
+    [BepInPlugin(Guid, "Aether Wardrobe", "0.9.5")]
     [BepInDependency(Aether.Nano.Nano.Guid)]
     public sealed class WardrobePlugin : NanoMod
     {
@@ -27,7 +27,9 @@ namespace Aether.Mods.Wardrobe
         private readonly NativeGoblinArmorController _goblinArmor = new NativeGoblinArmorController();
         private readonly DragonArmorController _dragonArmor = new DragonArmorController();
         private readonly WarriorArmorController _warriorArmor = new WarriorArmorController();
+        private readonly AmberArmorController _amberArmor = new AmberArmorController();
         private readonly VoxelGiLighting _voxelGi = new VoxelGiLighting();
+        private readonly WardrobeReflectionProbe _reflectionProbe = new WardrobeReflectionProbe();
         private readonly VanillaAssetGear _vanillaGear = new VanillaAssetGear();
         private WardrobeSettingsPage _settingsPage;
 
@@ -71,6 +73,8 @@ namespace Aether.Mods.Wardrobe
             _goblinArmor.ResetForNewRig();
             _dragonArmor.ResetForNewRig();
             _warriorArmor.ResetForNewRig();
+            _amberArmor.ResetForNewRig();
+            _reflectionProbe.ResetForNewRig();
             _ubc.ResetForNewRig();
             _meshSwapper.ResetForNewRig();
             _vanillaGear.Dispose(_bridge);
@@ -105,6 +109,7 @@ namespace Aether.Mods.Wardrobe
                     _goblinArmor.ResetForNewRig();
                     _dragonArmor.ResetForNewRig();
                     _warriorArmor.ResetForNewRig();
+                    _amberArmor.ResetForNewRig();
                     _ubc.ResetForNewRig();
                     _meshSwapper.ResetForNewRig();
                     _vanillaGear.Dispose(_bridge);
@@ -141,6 +146,8 @@ namespace Aether.Mods.Wardrobe
             _goblinArmor.ResetForNewRig();
             _dragonArmor.ResetForNewRig();
             _warriorArmor.ResetForNewRig();
+            _amberArmor.ResetForNewRig();
+            _reflectionProbe.ResetForNewRig();
             _ubc.ResetForNewRig();
             _meshSwapper.ResetForNewRig();
             _vanillaGear.Dispose(_bridge);
@@ -172,36 +179,42 @@ namespace Aether.Mods.Wardrobe
                 worldVel, flying, swimming, dt);
             bool warriorChanged = _warriorArmor.Update(_rig, _equipment.Current, bodyVisible, _voxelGi.CurrentVoxelLight,
                 worldVel, flying, swimming, dt);
-            bool any3dHat = _armor3d.Has3dHat || _goblinArmor.HasActiveHat || _dragonArmor.HasActiveHat || _warriorArmor.HasActiveHat || _vanillaGear.HasActiveHeadGear;
-            bool closedHat = _armor3d.Has3dHat || _dragonArmor.HasActiveHat || _warriorArmor.HasActiveHat || _vanillaGear.HasActiveHeadGear;
-            bool any3dTorso = _armor3d.Has3dTorso || _goblinArmor.HasActiveTorso || _dragonArmor.HasActiveTorso || _warriorArmor.HasActiveTorso;
-            bool any3dLegs = _dragonArmor.HasActiveLegs || _warriorArmor.HasActiveLegs;
-            bool any3dBoots = _armor3d.Has3dBoots || _dragonArmor.HasActiveBoots || _warriorArmor.HasActiveBoots;
+            bool amberChanged = _amberArmor.Update(_rig, _equipment.Current, bodyVisible, _voxelGi.CurrentVoxelLight,
+                worldVel, flying, swimming, dt);
+            bool any3dHat = _armor3d.Has3dHat || _goblinArmor.HasActiveHat || _dragonArmor.HasActiveHat || _warriorArmor.HasActiveHat || _amberArmor.HasActiveHat || _vanillaGear.HasActiveHeadGear;
+            bool closedHat = _armor3d.Has3dHat || _dragonArmor.HasActiveHat || _warriorArmor.HasActiveHat || _amberArmor.HasActiveHat || _vanillaGear.HasActiveHeadGear;
+            bool any3dTorso = _armor3d.Has3dTorso || _goblinArmor.HasActiveTorso || _dragonArmor.HasActiveTorso || _warriorArmor.HasActiveTorso || _amberArmor.HasActiveTorso;
+            bool any3dArms = _amberArmor.HasActiveTorso;
+            bool any3dLegs = _dragonArmor.HasActiveLegs || _warriorArmor.HasActiveLegs || _amberArmor.HasActiveLegs;
+            bool any3dBoots = _armor3d.Has3dBoots || _dragonArmor.HasActiveBoots || _warriorArmor.HasActiveBoots || _amberArmor.HasActiveBoots;
             bool hoodHidden = WardrobeConfig.HideHood.Value || _meshSwapper.IsPeasantActive || any3dHat
                 || string.Equals(WardrobeConfig.BaseOutfitMode.Value, "FullBody", System.StringComparison.OrdinalIgnoreCase);
 
-            _vanillaGear.Update(_rig, _equipment.Current, bodyVisible, hoodHidden && !_armor3d.Has3dHat && !_goblinArmor.HasActiveHat && !_dragonArmor.HasActiveHat && !_warriorArmor.HasActiveHat, flying, grounded, verticalVel, speed,
+            _vanillaGear.Update(_rig, _equipment.Current, bodyVisible, hoodHidden && !_armor3d.Has3dHat && !_goblinArmor.HasActiveHat && !_dragonArmor.HasActiveHat && !_warriorArmor.HasActiveHat && !_amberArmor.HasActiveHat, flying, grounded, verticalVel, speed,
                 _voxelGi.CurrentVoxelLight, dt, _bridge);
             // Keep 3D hair visible under open helmets like Goblin Helmet (only hide hair under vanilla hood or closed helmets)
             bool ubcChanged = _ubc.Update(_rig, bodyVisible, !hoodHidden || closedHat, _voxelGi.CurrentVoxelLight);
             bool visChanged = _armorStyle.Apply(_rig, _equipment.Current, bodyVisible, _meshSwapper,
-                any3dHat, any3dTorso, any3dLegs, any3dBoots, _ubc.IsFullBodyActive);
+                any3dHat, any3dTorso, any3dLegs, any3dBoots, _ubc.IsFullBodyActive, any3dArms);
 
             // Notify Kinesis immediately after any mesh swap, UBC change, 3D armor/jewelry mount or visibility toggle
-            if (meshChanged || ubcChanged || armor3dChanged || goblinChanged || dragonChanged || warriorChanged || visChanged)
+            if (meshChanged || ubcChanged || armor3dChanged || goblinChanged || dragonChanged || warriorChanged || amberChanged || visChanged)
                 _bridge.NotifyExternalVisualsChanged();
 
             _voxelGi.UpdateLighting(_rig, dt);
+            _reflectionProbe.Update(_rig, bodyVisible, _voxelGi.CurrentVoxelLight);
         }
 
         private void OnDestroy()
         {
             _voxelGi.Dispose();
+            _reflectionProbe.Dispose();
             _armorStyle.Dispose();
             _armor3d.Dispose();
             _goblinArmor.Dispose();
             _dragonArmor.Dispose();
             _warriorArmor.Dispose();
+            _amberArmor.Dispose();
             _ubc.Dispose();
             _meshSwapper.Dispose();
             _vanillaGear.Dispose(_bridge);

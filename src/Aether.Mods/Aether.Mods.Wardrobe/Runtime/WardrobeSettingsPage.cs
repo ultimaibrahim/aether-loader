@@ -96,6 +96,7 @@ namespace Aether.Mods.Wardrobe
             new NanoSegmentOption<string>("None", "None"),
             new NanoSegmentOption<string>("Goblin", "Goblin"),
             new NanoSegmentOption<string>("Warrior", "Warrior"),
+            new NanoSegmentOption<string>("Amber", "Amber"),
             new NanoSegmentOption<string>("Dragon", "Dragon")
         };
 
@@ -105,6 +106,7 @@ namespace Aether.Mods.Wardrobe
             new NanoSegmentOption<string>("None", "Ninguna"),
             new NanoSegmentOption<string>("Goblin", "Goblin"),
             new NanoSegmentOption<string>("Warrior", "Guerrero"),
+            new NanoSegmentOption<string>("Amber", "Ámbar"),
             new NanoSegmentOption<string>("Dragon", "Dragón")
         };
 
