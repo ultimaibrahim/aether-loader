@@ -845,30 +845,32 @@ namespace BlockStoryLens
 
             if (Event.current.type == EventType.Repaint)
             {
+                var pal = Aether.Nano.NanoBrand.ActivePalette;
+                float sh = pal.IsLight ? 0f : 0.25f;
                 if (selected)
                 {
-                    Color top = alertTint ? new Color(0.55f, 0.22f, 0.14f, 0.96f) : new Color(0.24f, 0.17f, 0.12f, 0.96f);
-                    Color bot = alertTint ? new Color(0.38f, 0.14f, 0.09f, 0.96f) : new Color(0.16f, 0.12f, 0.08f, 0.96f);
-                    Color border = alertTint ? Aether.Nano.NanoBrand.Warn : Aether.Nano.NanoBrand.Ember;
-                    Color text = alertTint ? new Color(1f, 0.90f, 0.72f, 1f) : Aether.Nano.NanoBrand.EmberSoft;
+                    Color accent = alertTint ? pal.Warn : pal.Accent;
+                    Color top = Color.Lerp(pal.PanelBgTop, accent, pal.IsLight ? 0.22f : 0.28f);
+                    Color bot = Color.Lerp(pal.PanelBgBottom, accent, pal.IsLight ? 0.14f : 0.18f);
+                    Color text = alertTint ? pal.Warn : (pal.IsLight ? pal.AccentDeep : pal.AccentSoft);
                     Aether.Nano.NanoSurface.FillRoundedGradient(rect, top, bot, 7f);
-                    Aether.Nano.NanoSurface.StrokeRounded(rect, border, 1f, 7f);
-                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbFilterStyle, text, 0.35f);
+                    Aether.Nano.NanoSurface.StrokeRounded(rect, accent, 1f, 7f);
+                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbFilterStyle, text, sh);
                 }
                 else
                 {
                     if (hover)
                     {
-                        Aether.Nano.NanoSurface.FillRounded(rect, new Color(0.14f, 0.11f, 0.085f, 0.85f), 7f);
+                        Aether.Nano.NanoSurface.FillRounded(rect, Color.Lerp(pal.PanelBgTop, pal.Accent, 0.10f), 7f);
                     }
                     else if (alertTint)
                     {
-                        Aether.Nano.NanoSurface.FillRounded(rect, new Color(0.24f, 0.10f, 0.07f, 0.55f), 7f);
+                        Aether.Nano.NanoSurface.FillRounded(rect, new Color(pal.Warn.r, pal.Warn.g, pal.Warn.b, 0.16f), 7f);
                     }
                     Color text = alertTint
-                        ? (hover ? new Color(1f, 0.86f, 0.58f, 1f) : Aether.Nano.NanoBrand.Warn)
-                        : (hover ? Aether.Nano.NanoBrand.PaperLight : Aether.Nano.NanoBrand.Mute);
-                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbFilterStyle, text, 0.25f);
+                        ? (hover ? pal.TextPrimary : pal.Warn)
+                        : (hover ? pal.TextPrimary : pal.TextMuted);
+                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbFilterStyle, text, sh);
                 }
             }
 
@@ -882,53 +884,53 @@ namespace BlockStoryLens
 
             if (Event.current.type == EventType.Repaint)
             {
+                var pal = Aether.Nano.NanoBrand.ActivePalette;
+                float sh = pal.IsLight ? 0f : 0.3f;
                 if (!interactive)
                 {
-                    Aether.Nano.NanoSurface.FillRounded(rect, new Color(0.055f, 0.045f, 0.036f, 0.55f), 7f);
-                    Aether.Nano.NanoSurface.StrokeRounded(rect, new Color(Aether.Nano.NanoBrand.Line.r, Aether.Nano.NanoBrand.Line.g, Aether.Nano.NanoBrand.Line.b, 0.45f), 1f, 7f);
-                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbKeycapStyle, new Color(Aether.Nano.NanoBrand.Mute.r, Aether.Nano.NanoBrand.Mute.g, Aether.Nano.NanoBrand.Mute.b, 0.55f), 0f);
+                    Aether.Nano.NanoSurface.FillRounded(rect, new Color(pal.PanelSlotBg.r, pal.PanelSlotBg.g, pal.PanelSlotBg.b, 0.55f), 7f);
+                    Aether.Nano.NanoSurface.StrokeRounded(rect, new Color(pal.PanelSlotBorder.r, pal.PanelSlotBorder.g, pal.PanelSlotBorder.b, 0.45f), 1f, 7f);
+                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbKeycapStyle, new Color(pal.TextMuted.r, pal.TextMuted.g, pal.TextMuted.b, 0.55f), 0f);
                 }
                 else if (isRebinding)
                 {
                     float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 7f);
-                    Color top = Color.Lerp(new Color(0.32f, 0.17f, 0.08f, 0.96f), new Color(0.46f, 0.24f, 0.10f, 0.98f), pulse);
-                    Color bot = new Color(0.18f, 0.10f, 0.05f, 0.96f);
-                    Color border = Color.Lerp(Aether.Nano.NanoBrand.Ember, Aether.Nano.NanoBrand.PaperLight, pulse * 0.45f);
+                    Color top = Color.Lerp(Color.Lerp(pal.PanelBgTop, pal.Accent, 0.35f), Color.Lerp(pal.PanelBgTop, pal.Accent, 0.58f), pulse);
+                    Color bot = Color.Lerp(pal.PanelBgBottom, pal.Accent, 0.22f);
+                    Color border = Color.Lerp(pal.Accent, pal.TextPrimary, pulse * 0.45f);
                     Aether.Nano.NanoSurface.FillRoundedGradient(rect, top, bot, 7f);
                     Aether.Nano.NanoSurface.StrokeRounded(rect, border, 1.4f, 7f);
-                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbKeycapStyle, Aether.Nano.NanoBrand.PaperLight, 0.35f);
+                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbKeycapStyle, pal.TextPrimary, sh);
                 }
                 else
                 {
                     bool unbound = label == "-";
-                    Color top = isConflict
-                        ? (hover ? new Color(0.34f, 0.14f, 0.10f, 0.96f) : new Color(0.25f, 0.11f, 0.08f, 0.94f))
-                        : (hover ? new Color(0.20f, 0.155f, 0.118f, 0.96f) : new Color(0.135f, 0.108f, 0.084f, 0.94f));
-                    Color bot = isConflict
-                        ? new Color(0.17f, 0.07f, 0.05f, 0.96f)
-                        : (hover ? new Color(0.13f, 0.10f, 0.078f, 0.96f) : new Color(0.085f, 0.068f, 0.054f, 0.96f));
+                    Color baseTop = isConflict ? Color.Lerp(pal.PanelBgTop, pal.Warn, 0.24f) : pal.PanelBgTop;
+                    Color baseBot = isConflict ? Color.Lerp(pal.PanelBgBottom, pal.Warn, 0.16f) : pal.PanelSlotBg;
+                    Color top = hover ? Color.Lerp(baseTop, pal.Accent, 0.14f) : baseTop;
+                    Color bot = hover ? Color.Lerp(baseBot, pal.Accent, 0.08f) : baseBot;
                     Color border = hover
-                        ? Aether.Nano.NanoBrand.Ember
+                        ? pal.Accent
                         : (isConflict
-                            ? new Color(Aether.Nano.NanoBrand.Warn.r, Aether.Nano.NanoBrand.Warn.g, Aether.Nano.NanoBrand.Warn.b, 0.80f)
+                            ? new Color(pal.Warn.r, pal.Warn.g, pal.Warn.b, 0.80f)
                             : (isModified
-                                ? new Color(Aether.Nano.NanoBrand.Ember.r, Aether.Nano.NanoBrand.Ember.g, Aether.Nano.NanoBrand.Ember.b, 0.55f)
-                                : Aether.Nano.NanoBrand.Line));
+                                ? new Color(pal.Accent.r, pal.Accent.g, pal.Accent.b, 0.55f)
+                                : pal.PanelBorder));
 
                     Aether.Nano.NanoSurface.FillRoundedGradient(rect, top, bot, 7f);
                     // Tactile keycap bottom lip & subtle top bevel
                     Aether.Nano.NanoSurface.FillRounded(new Rect(rect.x + 5f, rect.y + 1f, rect.width - 10f, 1f),
-                        new Color(1f, 0.96f, 0.90f, hover ? 0.16f : 0.08f), 0.5f);
+                        new Color(pal.PanelSpecular.r, pal.PanelSpecular.g, pal.PanelSpecular.b, hover ? pal.PanelSpecular.a * 1.4f : pal.PanelSpecular.a * 0.8f), 0.5f);
                     Aether.Nano.NanoSurface.FillRounded(new Rect(rect.x + 4f, rect.yMax - 2.5f, rect.width - 8f, 1.5f),
-                        new Color(0f, 0f, 0f, 0.35f), 0.75f);
+                        new Color(0f, 0f, 0f, pal.IsLight ? 0.15f : 0.35f), 0.75f);
                     Aether.Nano.NanoSurface.StrokeRounded(rect, border, 1f, 7f);
 
                     Color textCol = isConflict
-                        ? new Color(1f, 0.86f, 0.54f, 1f)
+                        ? pal.Warn
                         : (unbound
-                            ? Aether.Nano.NanoBrand.Mute
-                            : (hover ? Aether.Nano.NanoBrand.PaperLight : (isModified ? Aether.Nano.NanoBrand.EmberSoft : Aether.Nano.NanoBrand.Paper)));
-                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbKeycapStyle, textCol, 0.35f);
+                            ? pal.TextMuted
+                            : (hover ? pal.TextPrimary : (isModified ? (pal.IsLight ? pal.AccentDeep : pal.AccentSoft) : pal.TextPrimary)));
+                    Aether.Nano.NanoSurface.DrawCrispLabel(rect, label, _kbKeycapStyle, textCol, sh);
                 }
             }
 
@@ -995,7 +997,9 @@ namespace BlockStoryLens
                 }
 
                 // Clean 1px hairline under header
-                Aether.Nano.NanoSurface.FillRounded(new Rect(winX + 14f, winY + topBarH, winWidth - 28f, 1f), Aether.Nano.NanoBrand.Line, 0.5f);
+                Aether.Nano.NanoPaletteTokens kbPal = Aether.Nano.NanoBrand.ActivePalette;
+                float kbSh = kbPal.IsLight ? 0f : 0.2f;
+                Aether.Nano.NanoSurface.FillRounded(new Rect(winX + 14f, winY + topBarH, winWidth - 28f, 1f), kbPal.PanelBorder, 0.5f);
 
                 // -----------------------------------------------------------------
                 //                  TOOLBAR: SEGMENTED FILTERS & SEARCH
@@ -1010,7 +1014,7 @@ namespace BlockStoryLens
 
                 float segTrackW = Mathf.Min(504f, winWidth * 0.54f);
                 Rect segTrack = new Rect(leftPad, tbY, segTrackW, tbH);
-                Aether.Nano.NanoSurface.DrawDebossedSlot(segTrack, new Color(0.042f, 0.034f, 0.027f, 0.94f), Aether.Nano.NanoBrand.Line, 9f);
+                Aether.Nano.NanoSurface.DrawDebossedSlot(segTrack, kbPal.PanelSlotBg, kbPal.PanelSlotBorder, 9f);
 
                 float padIn = 3f;
                 float segH = tbH - padIn * 2f;
@@ -1051,32 +1055,33 @@ namespace BlockStoryLens
                     ApplyFilterAndSearch();
                 }
 
-                // Recessed search field
+                // Recessed search field (Unity 6000.5 Linux-safe NanoTextInput)
                 float searchX = segTrack.xMax + 12f;
                 float searchW = Mathf.Max(140f, (winX + winWidth - 16f) - searchX);
                 Rect searchRect = new Rect(searchX, tbY, searchW, tbH);
-                bool searchFocused = GUI.GetNameOfFocusedControl() == "AetherKeybindsSearch";
+                bool searchFocused = Aether.Nano.NanoTextInput.IsFocused("aether:keybinds_search");
                 Aether.Nano.NanoSurface.DrawDebossedSlot(searchRect,
-                    new Color(0.042f, 0.034f, 0.027f, 0.96f),
-                    searchFocused ? Aether.Nano.NanoBrand.Ember : Aether.Nano.NanoBrand.Line,
+                    kbPal.PanelSlotBg,
+                    searchFocused ? kbPal.Accent : kbPal.PanelSlotBorder,
                     9f);
 
-                GUI.SetNextControlName("AetherKeybindsSearch");
-                string newSearch = GUI.TextField(new Rect(searchRect.x + 2f, searchRect.y + 1f, searchRect.width - 28f, searchRect.height - 2f), searchQuery ?? "", searchInputStyle);
+                string newSearch = Aether.Nano.NanoTextInput.Draw(
+                    "aether:keybinds_search",
+                    new Rect(searchRect.x + 2f, searchRect.y + 1f, searchRect.width - 28f, searchRect.height - 2f),
+                    searchQuery ?? "",
+                    48,
+                    null,
+                    Tr("Search action, mod or key…", "Buscar acción, mod o tecla…"),
+                    _kbSearchPlaceholderStyle,
+                    drawChrome: false,
+                    paddingLeft: 10f);
                 if (newSearch != searchQuery)
                 {
                     searchQuery = newSearch;
                     ApplyFilterAndSearch();
                 }
 
-                if (string.IsNullOrEmpty(searchQuery))
-                {
-                    Aether.Nano.NanoSurface.DrawCrispLabel(
-                        new Rect(searchRect.x + 12f, searchRect.y, searchRect.width - 24f, searchRect.height),
-                        Tr("Search action, mod or key…", "Buscar acción, mod o tecla…"),
-                        _kbSearchPlaceholderStyle, Aether.Nano.NanoBrand.Mute, 0f);
-                }
-                else
+                if (!string.IsNullOrEmpty(searchQuery))
                 {
                     Rect clearRect = new Rect(searchRect.xMax - 26f, searchRect.y + 5f, 22f, 24f);
                     bool clearHover = clearRect.Contains(Event.current.mousePosition);
@@ -1091,6 +1096,7 @@ namespace BlockStoryLens
                     {
                         searchQuery = "";
                         ApplyFilterAndSearch();
+                        Aether.Nano.NanoTextInput.Focus("aether:keybinds_search");
                     }
                 }
 
@@ -1112,16 +1118,16 @@ namespace BlockStoryLens
                 float rightColsTotal = keyBtnW * 2f + resetBtnW + colGap * 2f + 12f;
                 float hdrRightStart = listOuterRect.xMax - rightColsTotal - 16f;
                 Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(listOuterX + 16f, colHeaderY, 180f, 16f),
-                    Tr("MOD / ACTION", "MOD / ACCIÓN"), _kbColHeaderStyle, Aether.Nano.NanoBrand.Mute, 0.2f);
+                    Tr("MOD / ACTION", "MOD / ACCIÓN"), _kbColHeaderStyle, kbPal.TextMuted, kbSh);
                 Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hdrRightStart, colHeaderY, keyBtnW, 16f),
-                    Tr("PRIMARY", "PRIMARIA"), _kbColHeaderCenterStyle, Aether.Nano.NanoBrand.Mute, 0.2f);
+                    Tr("PRIMARY", "PRIMARIA"), _kbColHeaderCenterStyle, kbPal.TextMuted, kbSh);
                 Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hdrRightStart + keyBtnW + colGap, colHeaderY, keyBtnW, 16f),
-                    Tr("SECONDARY", "SECUNDARIA"), _kbColHeaderCenterStyle, Aether.Nano.NanoBrand.Mute, 0.2f);
+                    Tr("SECONDARY", "SECUNDARIA"), _kbColHeaderCenterStyle, kbPal.TextMuted, kbSh);
                 Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hdrRightStart + (keyBtnW + colGap) * 2f, colHeaderY, resetBtnW, 16f),
-                    "↺", _kbColHeaderCenterStyle, Aether.Nano.NanoBrand.Mute, 0.2f);
+                    "↺", _kbColHeaderCenterStyle, kbPal.TextMuted, kbSh);
 
                 // Recessed list frame
-                Aether.Nano.NanoSurface.DrawDebossedSlot(listOuterRect, new Color(0.038f, 0.030f, 0.024f, 0.90f), Aether.Nano.NanoBrand.Line, 10f);
+                Aether.Nano.NanoSurface.DrawDebossedSlot(listOuterRect, kbPal.PanelSlotBg, kbPal.PanelSlotBorder, 10f);
 
                 Rect scrollViewRect = new Rect(listOuterRect.x + 6f, listOuterRect.y + 6f, listOuterRect.width - 12f, listOuterRect.height - 12f);
 

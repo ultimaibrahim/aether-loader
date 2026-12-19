@@ -48,6 +48,9 @@ namespace Aether.Nano
         /// <summary>A host owns the keyboard right now (rebinding keys, typing in a search): mods ignore their hotkeys.</summary>
         public static Func<bool> HostKeyboardCaptured { get; set; } = () => false;
 
+        /// <summary>True while an IMGUI text field (such as Blueprint's search bar) has keyboard focus.</summary>
+        public static bool TextInputFocused { get; set; }
+
         /// <summary>Closes the host's own menus (Aether's F10, keybind manager, HUD editor) before a mod opens a full-screen window.</summary>
         public static Action CloseHostMenus { get; set; }
 
@@ -77,7 +80,7 @@ namespace Aether.Nano
         }
 
         public static bool OverlayOpen => NanoWindow.IsOpen || CanvasEditorOpen || Safe(HostOverlayOpen);
-        public static bool KeyboardCaptured => NanoWindow.IsOpen || Safe(HostKeyboardCaptured);
+        public static bool KeyboardCaptured => NanoWindow.IsOpen || TextInputFocused || NanoTextInput.AnyFocused || Safe(HostKeyboardCaptured);
 
         /// <summary>True in gameplay with no menu, inventory, pause screen or host overlay on top: the moment to draw a HUD card.</summary>
         public static bool CanDrawGameplayHud => Nano.InGame && !OverlayOpen && !Nano.NativeWindowOpen && !Nano.PauseMenuOpen;

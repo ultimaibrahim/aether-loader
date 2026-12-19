@@ -241,7 +241,7 @@ namespace BlockStoryLens
 
             // 7. UI Design Theme
             UiDesignTheme = config.Bind("UI", "DesignTheme", "Aether",
-                "Aether UI Design Preset: Aether, NativeWood, AncientStone, DwarvenGold, ArcaneGlass.");
+                "Global Aether UI Theme: Aether, NativeWood, AetherPaper, AetherSlate, AetherWalnut, MinimalistGlass, DarkObsidian, RoyalGold.");
             var uiThemeMigrated = config.Bind("UI", "AetherInkThemeMigrated", false,
                 "Internal: true once the pre-1.2.4 NativeWood default was migrated to Aether.");
             if (!uiThemeMigrated.Value)
@@ -251,6 +251,7 @@ namespace BlockStoryLens
                 uiThemeMigrated.Value = true;
                 config.Save();
             }
+            Aether.Nano.NanoBrand.ActiveThemeId = UiDesignTheme.Value;
 
             ClearCache();
         }
@@ -1123,8 +1124,8 @@ namespace BlockStoryLens
         {
             ApplyHudPreset("ModernModpack");
             UiDesignTheme.Value = "Aether";
-            Aether.Nano.NanoThemes.Default = "Aether";
-            if (SuitePlugin.LensAnchor != null) SuitePlugin.LensTheme.Value = "Aether";
+            Aether.Nano.NanoBrand.ActiveThemeId = "Aether";
+            if (SuitePlugin.LensTheme != null) SuitePlugin.LensTheme.Value = "Aether";
             if (SuitePlugin.MinimapTheme != null) SuitePlugin.MinimapTheme.Value = "Aether";
             SuitePlugin.Instance?.Config.Save();
         }

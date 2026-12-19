@@ -33,7 +33,7 @@ namespace Aether.Nano
         {
             get
             {
-                if (_camera == null) _camera = Camera.main;
+                if (_camera == null || !_camera.isActiveAndEnabled) _camera = Camera.main;
                 return _camera;
             }
         }
@@ -118,7 +118,8 @@ namespace Aether.Nano
             _frame = Time.frameCount;
             NanoPerf.Tick();
             string scene = SceneManager.GetActiveScene().name;
-            if (scene != Scene) { NanoInput.ReleaseAll(); Scene = scene; _camera = null; _digger = null; _inventory = null; IsUnderground = false; }
+            if (scene != Scene) { NanoInput.ReleaseAll(); NanoTextInput.ClearAll(); Scene = scene; _camera = null; _digger = null; _inventory = null; IsUnderground = false; }
+            NanoTextInput.Tick();
 
             if (Time.unscaledTime >= _nextUnderground)
             {

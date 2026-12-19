@@ -48,6 +48,117 @@ namespace Aether.Nano
             return true;
         }
 
+        /// <summary>
+        /// Draws a GUI atlas sprite using NGUI's inner/outer 9-slice margins so carved borders (e.g. WoodPanel, InvSlot, Button)
+        /// stay crisp at any aspect ratio without stretching corners. Zero per-frame allocations.
+        /// </summary>
+        public static bool DrawNineSliceSprite(Rect rect, string spriteName, Color? tint = null, float borderScale = 1f)
+        {
+            if (rect.width <= 0.5f || rect.height <= 0.5f) return false;
+            UIAtlas atlas = GuiAtlas;
+            if (atlas == null || atlas.texture == null) return false;
+            UIAtlas.Sprite sprite = atlas.GetSprite(spriteName);
+            if (sprite == null) return false;
+
+            Texture tex = atlas.texture;
+            int tw = tex.width;
+            int th = tex.height;
+            if (tw <= 0 || th <= 0) return false;
+
+            Rect outerPx = sprite.outer;
+            Rect innerPx = sprite.inner;
+            if (atlas.coordinates != UIAtlas.Coordinates.Pixels)
+            {
+                outerPx = NGUIMath.ConvertToPixels(outerPx, tw, th, true);
+                innerPx = NGUIMath.ConvertToPixels(innerPx, tw, th, true);
+            }
+
+            float leftPx = Mathf.Max(0f, innerPx.xMin - outerPx.xMin);
+            float rightPx = Mathf.Max(0f, outerPx.xMax - innerPx.xMax);
+            float topPx = Mathf.Max(0f, innerPx.yMin - outerPx.yMin);
+            float bottomPx = Mathf.Max(0f, outerPx.yMax - innerPx.yMax);
+
+            // If the sprite has no 9-slice metadata in the atlas, fall back to standard draw.
+            if (leftPx + rightPx + topPx + bottomPx < 1f)
+                return DrawNativeSprite(rect, spriteName, tint);
+
+            Rect outerUv = NGUIMath.ConvertToTexCoords(outerPx, tw, th);
+            Rect innerUv = NGUIMath.ConvertToTexCoords(innerPx, tw, th);
+
+            float scale = Mathf.Max(0.25f, borderScale);
+            float dl = leftPx * scale;
+            float dr = rightPx * scale;
+            float dt = topPx * scale;
+            float db = bottomPx * scale;
+
+            // Clamp borders if the destination rect is smaller than the sum of opposite borders.
+            if (dl + dr > rect.width && (dl + dr) > 0.01f)
+            {
+                float k = rect.width / (dl + dr);
+                dl *= k;
+                dr *= k;
+            }
+            if (dt + db > rect.height && (dt + db) > 0.01f)
+            {
+                float k = rect.height / (dt + db);
+                dt *= k;
+                db *= k;
+            }
+
+            float x0 = rect.x;
+            float x1 = rect.x + dl;
+            float x2 = rect.xMax - dr;
+            float x3 = rect.xMax;
+
+            float y0 = rect.y;
+            float y1 = rect.y + dt;
+            float y2 = rect.yMax - db;
+            float y3 = rect.yMax;
+
+            // Unity UV y=0 is bottom, y=1 is top; IMGUI y=0 is top.
+            float u0 = outerUv.xMin;
+            float u1 = innerUv.xMin;
+            float u2 = innerUv.xMax;
+            float u3 = outerUv.xMax;
+
+            float vTop = outerUv.yMax;
+            float vInTop = innerUv.yMax;
+            float vInBot = innerUv.yMin;
+            float vBot = outerUv.yMin;
+
+            Color old = GUI.color;
+            try
+            {
+                if (tint.HasValue)
+                {
+                    Color c = tint.Value;
+                    c.a *= old.a;
+                    GUI.color = c;
+                }
+
+                // Top row
+                DrawSlice(tex, x0, y0, x1 - x0, y1 - y0, u0, vInTop, u1 - u0, vTop - vInTop);
+                DrawSlice(tex, x1, y0, x2 - x1, y1 - y0, u1, vInTop, u2 - u1, vTop - vInTop);
+                DrawSlice(tex, x2, y0, x3 - x2, y1 - y0, u2, vInTop, u3 - u2, vTop - vInTop);
+                // Middle row
+                DrawSlice(tex, x0, y1, x1 - x0, y2 - y1, u0, vInBot, u1 - u0, vInTop - vInBot);
+                DrawSlice(tex, x1, y1, x2 - x1, y2 - y1, u1, vInBot, u2 - u1, vInTop - vInBot);
+                DrawSlice(tex, x2, y1, x3 - x2, y2 - y1, u2, vInBot, u3 - u2, vInTop - vInBot);
+                // Bottom row
+                DrawSlice(tex, x0, y2, x1 - x0, y3 - y2, u0, vBot, u1 - u0, vInBot - vBot);
+                DrawSlice(tex, x1, y2, x2 - x1, y3 - y2, u1, vBot, u2 - u1, vInBot - vBot);
+                DrawSlice(tex, x2, y2, x3 - x2, y3 - y2, u2, vBot, u3 - u2, vInBot - vBot);
+            }
+            finally { GUI.color = old; }
+            return true;
+        }
+
+        private static void DrawSlice(Texture tex, float x, float y, float w, float h, float u, float v, float uw, float vh)
+        {
+            if (w <= 0.25f || h <= 0.25f || uw <= 0.00001f || vh <= 0.00001f) return;
+            GUI.DrawTextureWithTexCoords(new Rect(x, y, w, h), tex, new Rect(u, v, uw, vh));
+        }
+
         public static Texture2D ColorTexture(Color c)
         {
             if (ColorTextures.TryGetValue(c, out Texture2D t) && t != null) return t;

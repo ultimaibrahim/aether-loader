@@ -105,25 +105,37 @@ namespace BlockStoryLens
 
         private static readonly Aether.Nano.NanoSegmentOption<string>[] UiThemeRow1En =
         {
-            new Aether.Nano.NanoSegmentOption<string>("Aether", "Aether Ink", Aether.Nano.NanoBrand.Ember),
-            new Aether.Nano.NanoSegmentOption<string>("NativeWood", "Carved Wood", new Color(0.89f, 0.66f, 0.29f)),
-            new Aether.Nano.NanoSegmentOption<string>("AncientStone", "Stone Slate", new Color(0.54f, 0.72f, 0.84f))
+            new Aether.Nano.NanoSegmentOption<string>("Aether", "Aether Ink", Aether.Nano.NanoBrand.PaletteInkBasalt.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("NativeWood", "Vanilla+", Aether.Nano.NanoBrand.PaletteVanillaPlus.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("AetherPaper", "Aether Paper", Aether.Nano.NanoBrand.PalettePaper.Accent)
         };
         private static readonly Aether.Nano.NanoSegmentOption<string>[] UiThemeRow1Es =
         {
-            new Aether.Nano.NanoSegmentOption<string>("Aether", "Tinta Aether", Aether.Nano.NanoBrand.Ember),
-            new Aether.Nano.NanoSegmentOption<string>("NativeWood", "Madera", new Color(0.89f, 0.66f, 0.29f)),
-            new Aether.Nano.NanoSegmentOption<string>("AncientStone", "Pizarra", new Color(0.54f, 0.72f, 0.84f))
+            new Aether.Nano.NanoSegmentOption<string>("Aether", "Tinta Aether", Aether.Nano.NanoBrand.PaletteInkBasalt.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("NativeWood", "Vanilla+", Aether.Nano.NanoBrand.PaletteVanillaPlus.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("AetherPaper", "Papel Aether", Aether.Nano.NanoBrand.PalettePaper.Accent)
         };
         private static readonly Aether.Nano.NanoSegmentOption<string>[] UiThemeRow2En =
         {
-            new Aether.Nano.NanoSegmentOption<string>("DwarvenGold", "Antique Gold", new Color(0.84f, 0.61f, 0.23f)),
-            new Aether.Nano.NanoSegmentOption<string>("ArcaneGlass", "Amethyst Glass", new Color(0.62f, 0.51f, 0.77f))
+            new Aether.Nano.NanoSegmentOption<string>("AetherSlate", "Ink Slate", Aether.Nano.NanoBrand.PaletteInkSlate.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("AetherWalnut", "Ink Walnut", Aether.Nano.NanoBrand.PaletteInkWalnut.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("MinimalistGlass", "Crystal", Aether.Nano.NanoBrand.PaletteCrystalGlass.Accent)
         };
         private static readonly Aether.Nano.NanoSegmentOption<string>[] UiThemeRow2Es =
         {
-            new Aether.Nano.NanoSegmentOption<string>("DwarvenGold", "Oro Antiguo", new Color(0.84f, 0.61f, 0.23f)),
-            new Aether.Nano.NanoSegmentOption<string>("ArcaneGlass", "Cristal Amatista", new Color(0.62f, 0.51f, 0.77f))
+            new Aether.Nano.NanoSegmentOption<string>("AetherSlate", "Ink Pizarra", Aether.Nano.NanoBrand.PaletteInkSlate.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("AetherWalnut", "Ink Nogal", Aether.Nano.NanoBrand.PaletteInkWalnut.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("MinimalistGlass", "Cristal", Aether.Nano.NanoBrand.PaletteCrystalGlass.Accent)
+        };
+        private static readonly Aether.Nano.NanoSegmentOption<string>[] UiThemeRow3En =
+        {
+            new Aether.Nano.NanoSegmentOption<string>("DarkObsidian", "Obsidian", Aether.Nano.NanoBrand.PaletteObsidian.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("RoyalGold", "Antique Gold", Aether.Nano.NanoBrand.PaletteRoyalGold.Accent)
+        };
+        private static readonly Aether.Nano.NanoSegmentOption<string>[] UiThemeRow3Es =
+        {
+            new Aether.Nano.NanoSegmentOption<string>("DarkObsidian", "Obsidiana", Aether.Nano.NanoBrand.PaletteObsidian.Accent),
+            new Aether.Nano.NanoSegmentOption<string>("RoyalGold", "Oro Antiguo", Aether.Nano.NanoBrand.PaletteRoyalGold.Accent)
         };
 
         private static GUIStyle _menuRowTitleStyle, _menuRowCompactStyle, _menuRowMetaStyle, _menuTabStyle;
@@ -2194,44 +2206,206 @@ namespace BlockStoryLens
         private void DrawModMenuShell(Rect winRect)
         {
             string uiTheme = HudCustomizerModule.UiDesignTheme != null ? HudCustomizerModule.UiDesignTheme.Value : "Aether";
+            if (!string.Equals(Aether.Nano.NanoBrand.ActiveThemeId, uiTheme, StringComparison.OrdinalIgnoreCase))
+                Aether.Nano.NanoBrand.ActiveThemeId = uiTheme;
 
-            Color bgTop, bgBot, border, spec;
-            switch (uiTheme)
+            Aether.Nano.NanoBrand.DrawPanelSurface(winRect, Aether.Nano.NanoBrand.ActivePalette, 1f, 14f);
+        }
+
+        private void ApplyGlobalTheme(string themeId)
+        {
+            if (string.IsNullOrEmpty(themeId)) themeId = "Aether";
+            if (HudCustomizerModule.UiDesignTheme != null)
+                HudCustomizerModule.UiDesignTheme.Value = themeId;
+            Aether.Nano.NanoBrand.ActiveThemeId = themeId;
+
+            // Propagate globally to installed official HUD mods (preserving Lens's CompactBar strip if chosen)
+            if (LensTheme != null && !string.Equals(LensTheme.Value, "CompactBar", StringComparison.OrdinalIgnoreCase))
+                LensTheme.Value = themeId;
+            if (MinimapTheme != null)
+                MinimapTheme.Value = themeId;
+
+            Config.Save();
+        }
+
+        private float DrawGlobalThemePreviewStage(Rect stageRect, bool es)
+        {
+            if (Event.current.type != EventType.Repaint)
+                return stageRect.yMax;
+
+            EnsureModMenuStyles();
+            Aether.Nano.NanoPaletteTokens pal = Aether.Nano.NanoBrand.ActivePalette;
+            float sh = pal.IsLight ? 0f : (pal.IsNativeWood ? 0.65f : 0.45f);
+
+            // Stylized Block Story biome backdrop (sky -> meadow -> stone) so HUD translucency & light/dark contrast read honestly
+            Aether.Nano.NanoSurface.FillRoundedGradient(
+                stageRect,
+                new Color(0.32f, 0.56f, 0.78f, 0.92f),
+                new Color(0.22f, 0.34f, 0.22f, 0.95f),
+                10f);
+            Aether.Nano.NanoSurface.FillRounded(
+                new Rect(stageRect.x + 1f, stageRect.y + stageRect.height * 0.56f, stageRect.width - 2f, stageRect.height * 0.44f - 1f),
+                new Color(0.16f, 0.22f, 0.14f, 0.48f),
+                new Vector4(0f, 0f, 9f, 9f));
+            Aether.Nano.NanoSurface.StrokeRounded(stageRect, pal.PanelBorder, 1f, 10f);
+
+            // Detect installed official mods dynamically
+            bool hasLens = Aether.Nano.NanoPages.Find("dev.ultimaibrahim.aether.lens") != null;
+            bool hasPulse = Aether.Nano.NanoPages.Find("dev.ultimaibrahim.aether.pulse") != null;
+            bool hasWayfinder = Aether.Nano.NanoPages.Find("dev.ultimaibrahim.aether.wayfinder") != null;
+            bool hasBlueprint = Aether.Nano.NanoPages.Find("dev.ultimaibrahim.aether.blueprint") != null;
+
+            // Top bar inside preview stage: title + detected mod pills
+            Aether.Nano.NanoSurface.FillRounded(
+                new Rect(stageRect.x + 8f, stageRect.y + 7f, 134f, 16f),
+                new Color(0f, 0f, 0f, 0.36f), 4f);
+            Aether.Nano.NanoSurface.DrawCrispLabel(
+                new Rect(stageRect.x + 13f, stageRect.y + 7f, 124f, 16f),
+                es ? "VISTA PREVIA EN VIVO" : "LIVE SUITE PREVIEW",
+                _menuRowMetaStyle, Aether.Nano.NanoBrand.PaperLight, 0.4f);
+
+            float pillX = stageRect.xMax - 8f;
+            if (hasBlueprint) pillX = DrawPreviewModTag(pillX, stageRect.y + 7f, "Blueprint", pal);
+            if (hasWayfinder) pillX = DrawPreviewModTag(pillX, stageRect.y + 7f, "Wayfinder", pal);
+            if (hasPulse) pillX = DrawPreviewModTag(pillX, stageRect.y + 7f, "Pulse", pal);
+            if (hasLens) pillX = DrawPreviewModTag(pillX, stageRect.y + 7f, "Lens", pal);
+
+            float innerX = stageRect.x + 12f;
+            float innerY = stageRect.y + 30f;
+            float innerW = stageRect.width - 24f;
+            float innerH = stageRect.height - 38f;
+
+            // Right side: Wayfinder minimap (if installed) and/or Blueprint / Panel tier preview
+            float rightEdge = stageRect.xMax - 12f;
+            if (hasWayfinder)
             {
-                case "NativeWood":
-                    bgTop = new Color(0.125f, 0.092f, 0.062f, 0.97f);
-                    bgBot = new Color(0.068f, 0.048f, 0.032f, 0.98f);
-                    border = new Color(0.42f, 0.30f, 0.18f, 0.95f);
-                    spec = new Color(1.0f, 0.92f, 0.78f, 0.13f);
-                    break;
-                case "AncientStone":
-                    bgTop = new Color(0.085f, 0.100f, 0.125f, 0.97f);
-                    bgBot = new Color(0.048f, 0.058f, 0.075f, 0.98f);
-                    border = new Color(0.24f, 0.29f, 0.36f, 0.95f);
-                    spec = new Color(0.86f, 0.92f, 0.98f, 0.12f);
-                    break;
-                case "DwarvenGold":
-                    bgTop = new Color(0.110f, 0.082f, 0.042f, 0.97f);
-                    bgBot = new Color(0.058f, 0.042f, 0.020f, 0.98f);
-                    border = new Color(0.42f, 0.31f, 0.14f, 0.95f);
-                    spec = new Color(1.0f, 0.90f, 0.66f, 0.15f);
-                    break;
-                case "ArcaneGlass":
-                    bgTop = new Color(0.088f, 0.072f, 0.125f, 0.93f);
-                    bgBot = new Color(0.044f, 0.036f, 0.068f, 0.95f);
-                    border = new Color(0.32f, 0.26f, 0.44f, 0.85f);
-                    spec = new Color(0.88f, 0.84f, 0.98f, 0.15f);
-                    break;
-                case "Aether":
-                default:
-                    bgTop = new Color(0.090f, 0.072f, 0.056f, 0.97f);
-                    bgBot = new Color(0.047f, 0.039f, 0.031f, 0.98f);
-                    border = Aether.Nano.NanoBrand.Line;
-                    spec = new Color(0.98f, 0.93f, 0.85f, 0.11f);
-                    break;
+                float mapSize = Mathf.Min(82f, innerH - 4f);
+                Rect mapRect = new Rect(rightEdge - mapSize, innerY + (innerH - mapSize) * 0.5f, mapSize, mapSize);
+                Aether.Nano.NanoBrand.DrawHudCard(mapRect, pal, 0.96f, 8f);
+                Rect terrainRect = new Rect(mapRect.x + 5f, mapRect.y + 5f, mapRect.width - 10f, mapRect.height - 22f);
+                Aether.Nano.NanoSurface.FillRoundedGradient(terrainRect,
+                    new Color(0.32f, 0.54f, 0.28f, 0.90f),
+                    new Color(0.20f, 0.38f, 0.46f, 0.90f), 4f);
+                Aether.Nano.NanoSurface.DrawRhombus(
+                    new Rect(terrainRect.center.x - 3.5f, terrainRect.center.y - 3.5f, 7f, 7f), pal.Accent, true);
+                Aether.Nano.NanoSurface.DrawCrispLabel(
+                    new Rect(mapRect.x + 4f, mapRect.yMax - 16f, mapRect.width - 8f, 13f),
+                    "N · 142, 64", _menuChipStyle, pal.TextMuted, sh * 0.7f);
+                rightEdge = mapRect.x - 10f;
             }
 
-            Aether.Nano.NanoSurface.DrawCardSurface(winRect, bgTop, bgBot, border, Aether.Nano.NanoBrand.Ember, spec, 14f, 1f, 0f, 0f);
+            if (hasBlueprint)
+            {
+                float bpW = Mathf.Min(116f, Mathf.Max(88f, innerW * 0.25f));
+                float bpH = Mathf.Min(82f, innerH - 4f);
+                Rect bpRect = new Rect(rightEdge - bpW, innerY + (innerH - bpH) * 0.5f, bpW, bpH);
+                Aether.Nano.NanoBrand.DrawPanelSurface(bpRect, pal, 0.98f, 8f);
+                Aether.Nano.NanoSurface.DrawCrispLabel(
+                    new Rect(bpRect.x + 8f, bpRect.y + 5f, bpRect.width - 16f, 14f),
+                    "Blueprint", _menuRowMetaStyle, pal.AccentSoft, sh * 0.7f);
+                Rect s1 = new Rect(bpRect.x + 10f, bpRect.y + 24f, 26f, 26f);
+                Rect s2 = new Rect(bpRect.xMax - 36f, bpRect.y + 24f, 26f, 26f);
+                Aether.Nano.NanoBrand.DrawHudSlot(s1, pal, 0.95f, 5f);
+                Aether.Nano.NanoBrand.DrawHudSlot(s2, pal, 0.95f, 5f);
+                Aether.Nano.NanoSurface.FillRounded(new Rect(s1.x + 6f, s1.y + 6f, 14f, 14f), new Color(0.62f, 0.62f, 0.65f, 1f), 3f);
+                Aether.Nano.NanoSurface.FillRounded(new Rect(s2.x + 6f, s2.y + 6f, 14f, 14f), pal.Accent, 3f);
+                Aether.Nano.NanoSurface.DrawCrispLabel(
+                    new Rect(s1.xMax, bpRect.y + 24f, s2.x - s1.xMax, 26f),
+                    "→", _menuRowTitleStyle, pal.Accent, sh * 0.7f);
+                Aether.Nano.NanoSurface.DrawCrispLabel(
+                    new Rect(bpRect.x + 8f, bpRect.yMax - 18f, bpRect.width - 16f, 14f),
+                    es ? "Panel · Receta" : "Panel · Recipe", _menuChipStyle, pal.TextMuted, sh * 0.6f);
+                rightEdge = bpRect.x - 10f;
+            }
+            else if (!hasWayfinder)
+            {
+                // Fallback panel tier preview when neither Wayfinder nor Blueprint is installed
+                float pW = Mathf.Min(132f, innerW * 0.34f);
+                float pH = Mathf.Min(78f, innerH - 6f);
+                Rect pRect = new Rect(rightEdge - pW, innerY + (innerH - pH) * 0.5f, pW, pH);
+                Aether.Nano.NanoBrand.DrawPanelSurface(pRect, pal, 0.98f, 8f);
+                Aether.Nano.NanoSurface.DrawCrispLabel(
+                    new Rect(pRect.x + 9f, pRect.y + 7f, pRect.width - 18f, 14f),
+                    es ? "PANEL / F10" : "PANEL / F10", _menuRowMetaStyle, pal.AccentSoft, sh * 0.7f);
+                Aether.Nano.NanoSurface.FillRounded(
+                    new Rect(pRect.x + 9f, pRect.y + 28f, pRect.width - 18f, 18f), pal.PanelSlotBg, 4f);
+                Aether.Nano.NanoSurface.FillRounded(
+                    new Rect(pRect.x + 9f, pRect.y + 52f, 56f, 16f), pal.Accent, 4f);
+                rightEdge = pRect.x - 10f;
+            }
+
+            // Left area: Lens HUD card (if installed) + Pulse status chips (if installed)
+            float leftAvailW = Mathf.Max(140f, rightEdge - innerX);
+            float curY = innerY + 2f;
+
+            if (hasLens)
+            {
+                float lensW = Mathf.Min(212f, leftAvailW);
+                float lensH = 54f;
+                Rect lensRect = new Rect(innerX, curY, lensW, lensH);
+                Aether.Nano.NanoBrand.DrawHudCard(lensRect, pal, 0.96f);
+
+                // Stylized 3D ore cube swatch
+                Rect cubeRect = new Rect(lensRect.x + 10f, lensRect.y + 11f, 30f, 30f);
+                Aether.Nano.NanoSurface.FillRounded(cubeRect, new Color(0.56f, 0.55f, 0.57f, 1f), 5f);
+                Aether.Nano.NanoSurface.FillRounded(new Rect(cubeRect.x + 5f, cubeRect.y + 7f, 7f, 6f), new Color(0.84f, 0.60f, 0.44f, 1f), 2f);
+                Aether.Nano.NanoSurface.FillRounded(new Rect(cubeRect.x + 16f, cubeRect.y + 16f, 8f, 6f), new Color(0.84f, 0.60f, 0.44f, 1f), 2f);
+
+                // Tool capsule
+                Rect capRect = new Rect(lensRect.xMax - 38f, lensRect.y + 12f, 28f, 28f);
+                Aether.Nano.NanoBrand.DrawHudSlot(capRect, pal, 0.95f, 6f);
+                Aether.Nano.NanoSurface.DrawRhombus(new Rect(capRect.x + 8f, capRect.y + 8f, 12f, 12f), pal.Ok, true);
+
+                float tx = cubeRect.xMax + 9f;
+                float tw = Mathf.Max(60f, capRect.x - tx - 6f);
+                Aether.Nano.NanoSurface.DrawCrispLabel(
+                    new Rect(tx, lensRect.y + 8f, tw, 18f),
+                    es ? "Mena de Hierro" : "Iron Ore", _menuRowCompactStyle, pal.TextPrimary, sh);
+                Aether.Nano.NanoSurface.DrawRhombus(new Rect(tx, lensRect.y + 31f, 6f, 6f), pal.Ok, true);
+                Aether.Nano.NanoSurface.DrawCrispLabel(
+                    new Rect(tx + 9f, lensRect.y + 26f, tw - 9f, 16f),
+                    es ? "Pico" : "Pickaxe", _menuRowMetaStyle, pal.Ok, sh * 0.7f);
+
+                float digDemo = stageRect.Contains(Event.current.mousePosition)
+                    ? Mathf.Repeat(Time.unscaledTime * 0.5f, 1f)
+                    : 0.62f;
+                Aether.Nano.NanoSurface.DrawBottomEdgeProgress(lensRect, digDemo, pal.Accent, pal.HudRadius, 0.96f);
+                curY = lensRect.yMax + 8f;
+            }
+
+            if (hasPulse)
+            {
+                float chipH = 24f;
+                Rect c1 = new Rect(innerX, curY, 96f, chipH);
+                Aether.Nano.NanoBrand.DrawHudCard(c1, pal, 0.95f, 7f);
+                Aether.Nano.NanoSurface.DrawRhombus(new Rect(c1.x + 8f, c1.y + 8f, 7f, 7f), pal.Ok, true);
+                Aether.Nano.NanoSurface.DrawCrispLabel(
+                    new Rect(c1.x + 19f, c1.y + 3f, c1.width - 24f, 18f),
+                    "Regen 0:42", _menuRowMetaStyle, pal.TextPrimary, sh * 0.7f);
+
+                if (leftAvailW >= 184f)
+                {
+                    Rect c2 = new Rect(c1.xMax + 8f, curY, 76f, chipH);
+                    Aether.Nano.NanoBrand.DrawHudCard(c2, pal, 0.95f, 7f);
+                    Aether.Nano.NanoSurface.DrawRhombus(new Rect(c2.x + 8f, c2.y + 8f, 7f, 7f), pal.Accent, true);
+                    Aether.Nano.NanoSurface.DrawCrispLabel(
+                        new Rect(c2.x + 19f, c2.y + 3f, c2.width - 24f, 18f),
+                        es ? "Sigilo" : "Sneak", _menuRowMetaStyle, pal.TextPrimary, sh * 0.7f);
+                }
+            }
+
+            return stageRect.yMax;
+        }
+
+        private float DrawPreviewModTag(float rightEdge, float y, string label, Aether.Nano.NanoPaletteTokens pal)
+        {
+            float w = Mathf.Max(42f, _menuChipStyle.CalcSize(new GUIContent(label)).x + 12f);
+            Rect r = new Rect(rightEdge - w, y, w, 16f);
+            Aether.Nano.NanoSurface.DrawChip(r, label, _menuChipStyle,
+                new Color(0f, 0f, 0f, 0.36f),
+                new Color(pal.Accent.r, pal.Accent.g, pal.Accent.b, 0.55f),
+                Aether.Nano.NanoBrand.PaperLight, 4f);
+            return r.x - 5f;
         }
 
         /// <summary>Enable switch and settings button for a third-party mod, when the mod exposes them.</summary>
@@ -2303,6 +2477,8 @@ namespace BlockStoryLens
             using (Aether.Nano.NanoMotion.BeginModal(winRect, anim))
             {
             DrawModMenuShell(winRect);
+            Aether.Nano.NanoPaletteTokens activePal = Aether.Nano.NanoBrand.ActivePalette;
+            float sh = activePal.IsLight ? 0f : (activePal.IsNativeWood ? 0.6f : 0.4f);
 
             // Integrated top bar (no decorative top stripe)
             float topBarH = 54f;
@@ -2318,18 +2494,18 @@ namespace BlockStoryLens
                 hx += Aether.Nano.NanoBrand.DrawCube(hx, headerHit.y + (headerHit.height - cubeH) * 0.5f, cubeH) + 10f;
 
             string titleWord = "aether";
-            _aetherTitleStyle ??= Aether.Nano.NanoBrand.Style(Aether.Nano.NanoBrand.Display, 21, Aether.Nano.NanoBrand.Paper);
-            _aetherMetaStyle ??= Aether.Nano.NanoBrand.Style(Aether.Nano.NanoBrand.Mono, 11, Aether.Nano.NanoBrand.Mute);
+            _aetherTitleStyle ??= Aether.Nano.NanoBrand.Style(Aether.Nano.NanoBrand.Display, 21, activePal.TextPrimary);
+            _aetherMetaStyle ??= Aether.Nano.NanoBrand.Style(Aether.Nano.NanoBrand.Mono, 11, activePal.TextMuted);
             _menuMeasure.text = titleWord;
             float wordW = _aetherTitleStyle.CalcSize(_menuMeasure).x;
             bool headerHover = headerHit.Contains(Event.current.mousePosition);
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hx, headerHit.y, wordW + 4f, headerHit.height),
-                titleWord, _aetherTitleStyle, headerHover ? Aether.Nano.NanoBrand.Ember : Aether.Nano.NanoBrand.Paper, 0.4f);
+                titleWord, _aetherTitleStyle, headerHover ? activePal.Accent : activePal.TextPrimary, sh);
             hx += wordW + 12f;
-            Aether.Nano.NanoSurface.FillRounded(new Rect(hx, headerHit.y + 10f, 1f, 16f), Aether.Nano.NanoBrand.Line, 0.5f);
+            Aether.Nano.NanoSurface.FillRounded(new Rect(hx, headerHit.y + 10f, 1f, 16f), activePal.PanelBorder, 0.5f);
             hx += 12f;
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hx, headerHit.y + 1f, Mathf.Max(40f, headerHit.xMax - hx), headerHit.height),
-                metaText, _aetherMetaStyle, showMotto ? Aether.Nano.NanoBrand.EmberSoft : Aether.Nano.NanoBrand.Mute, 0.3f);
+                metaText, _aetherMetaStyle, showMotto ? activePal.AccentSoft : activePal.TextMuted, sh * 0.75f);
 
             if (GUI.Button(headerHit, GUIContent.none, GUIStyle.none))
             {
@@ -2361,7 +2537,7 @@ namespace BlockStoryLens
             }
 
             // Clean 1px hairline below top bar
-            Aether.Nano.NanoSurface.FillRounded(new Rect(winX + 14f, winY + topBarH, winWidth - 28f, 1f), Aether.Nano.NanoBrand.Line, 0.5f);
+            Aether.Nano.NanoSurface.FillRounded(new Rect(winX + 14f, winY + topBarH, winWidth - 28f, 1f), activePal.PanelBorder, 0.5f);
 
             // Body layout: Left recessed mod sidebar + Right recessed detail/settings column
             float leftW = 316f;
@@ -2369,7 +2545,7 @@ namespace BlockStoryLens
             float contentH = winHeight - topBarH - 24f;
 
             Rect leftPanelBg = new Rect(winX + 14f, contentY, leftW, contentH);
-            Aether.Nano.NanoSurface.DrawDebossedSlot(leftPanelBg, new Color(0.038f, 0.030f, 0.024f, 0.88f), Aether.Nano.NanoBrand.Line, 10f);
+            Aether.Nano.NanoSurface.DrawDebossedSlot(leftPanelBg, activePal.PanelSlotBg, activePal.PanelSlotBorder, 10f);
 
             Rect listRect = new Rect(leftPanelBg.x + 6f, leftPanelBg.y + 6f, leftW - 12f, contentH - 12f);
             float cardStep = 62f;
@@ -2395,20 +2571,29 @@ namespace BlockStoryLens
                     bool hovered = cardRect.Contains(Event.current.mousePosition);
                     if (isSelected)
                     {
-                        Aether.Nano.NanoSurface.FillRoundedGradient(cardRect,
-                            new Color(0.155f, 0.120f, 0.094f, 0.98f),
-                            new Color(0.100f, 0.078f, 0.062f, 0.98f), 9f);
+                        Color selTop = activePal.IsLight
+                            ? Color.Lerp(activePal.PanelBgTop, Color.white, 0.5f)
+                            : Color.Lerp(activePal.PanelBgTop, activePal.Accent, 0.16f);
+                        Color selBot = activePal.IsLight
+                            ? activePal.PanelBgBottom
+                            : Color.Lerp(activePal.PanelBgBottom, activePal.Accent, 0.08f);
+                        selTop.a = 0.98f;
+                        selBot.a = 0.98f;
+                        Aether.Nano.NanoSurface.FillRoundedGradient(cardRect, selTop, selBot, 9f);
                         Aether.Nano.NanoSurface.FillRounded(new Rect(cardRect.x + 7f, cardRect.y + 1f, cardRect.width - 14f, 1f),
-                            new Color(1f, 0.95f, 0.88f, 0.10f), 0.5f);
+                            activePal.PanelSpecular, 0.5f);
                         Aether.Nano.NanoSurface.StrokeRounded(cardRect,
-                            new Color(Aether.Nano.NanoBrand.Ember.r, Aether.Nano.NanoBrand.Ember.g, Aether.Nano.NanoBrand.Ember.b, 0.55f), 1f, 9f);
+                            new Color(activePal.Accent.r, activePal.Accent.g, activePal.Accent.b, 0.70f), 1f, 9f);
                     }
                     else
                     {
                         Color bg = hovered
-                            ? new Color(0.115f, 0.090f, 0.072f, 0.92f)
-                            : new Color(0.070f, 0.056f, 0.045f, 0.78f);
-                        Color bd = hovered ? new Color(0.28f, 0.22f, 0.17f, 0.90f) : Aether.Nano.NanoBrand.Line;
+                            ? Color.Lerp(activePal.PanelBgTop, activePal.Accent, 0.10f)
+                            : activePal.PanelBgTop;
+                        bg.a = hovered ? 0.95f : (activePal.IsLight ? 0.88f : 0.78f);
+                        Color bd = hovered
+                            ? new Color(activePal.Accent.r, activePal.Accent.g, activePal.Accent.b, 0.45f)
+                            : activePal.PanelSlotBorder;
                         Aether.Nano.NanoSurface.FillRounded(cardRect, bg, 9f);
                         Aether.Nano.NanoSurface.StrokeRounded(cardRect, bd, 1f, 9f);
                     }
@@ -2417,20 +2602,20 @@ namespace BlockStoryLens
                     Rect logoSlot = new Rect(cardRect.x + 8f, cardRect.y + 8f, 40f, 40f);
                     DrawModLogoSlot(logoSlot, mod, listTitle, isSelected, false);
 
-                    // Active state sign (filled Ember rhombus, zero side/top stripes)
+                    // Active state sign (filled accent rhombus, zero side/top stripes)
                     float textX = cardRect.x + 56f;
                     float textMaxW = cardRect.width - 134f;
                     float nameX = textX;
                     if (isSelected)
                     {
-                        Aether.Nano.NanoSurface.DrawRhombus(new Rect(nameX, cardRect.y + 15f, 7f, 7f), Aether.Nano.NanoBrand.Ember, true);
+                        Aether.Nano.NanoSurface.DrawRhombus(new Rect(nameX, cardRect.y + 15f, 7f, 7f), activePal.Accent, true);
                         nameX += 11f;
                     }
 
                     GUIStyle rowNameStyle = (listTitle != null && listTitle.Length > 18) ? _menuRowCompactStyle : _menuRowTitleStyle;
                     Aether.Nano.NanoSurface.DrawCrispLabel(
                         new Rect(nameX, cardRect.y + 8f, Mathf.Max(40f, textX + textMaxW - nameX), 20f),
-                        listTitle, rowNameStyle, isSelected ? Aether.Nano.NanoBrand.PaperLight : Aether.Nano.NanoBrand.Paper, 0.4f);
+                        listTitle, rowNameStyle, activePal.TextPrimary, sh);
 
                     int moduleCount = mod.FeatureIds != null ? mod.FeatureIds.Length : 0;
                     string versionLine = $"v{mod.Version}";
@@ -2438,7 +2623,7 @@ namespace BlockStoryLens
                         versionLine += Tr($" · {moduleCount} mods", $" · {moduleCount} mód.");
                     Aether.Nano.NanoSurface.DrawCrispLabel(
                         new Rect(textX, cardRect.y + 30f, textMaxW, 16f),
-                        versionLine, _menuRowMetaStyle, Aether.Nano.NanoBrand.Mute, 0.3f);
+                        versionLine, _menuRowMetaStyle, activePal.TextMuted, sh * 0.75f);
 
                     DrawOriginBadge(cardRect, mod);
                 }
@@ -2450,7 +2635,7 @@ namespace BlockStoryLens
             float rightX = leftPanelBg.xMax + 10f;
             float rightW = winX + winWidth - 14f - rightX;
             Rect rightPanelBg = new Rect(rightX, contentY, rightW, contentH);
-            Aether.Nano.NanoSurface.DrawDebossedSlot(rightPanelBg, new Color(0.040f, 0.032f, 0.026f, 0.88f), Aether.Nano.NanoBrand.Line, 10f);
+            Aether.Nano.NanoSurface.DrawDebossedSlot(rightPanelBg, activePal.PanelSlotBg, activePal.PanelSlotBorder, 10f);
 
             Rect rightRect = new Rect(rightPanelBg.x + 6f, rightPanelBg.y + 6f, rightW - 12f, contentH - 12f);
 
@@ -2470,6 +2655,8 @@ namespace BlockStoryLens
                     ? nanoPage.ContentHeight
                     : selectedFeatureId == HealthFeatureId
                     ? 1240f
+                    : selectedFeatureId == "modmenu"
+                    ? 780f
                     : 640f;
                 float detailContentHeight = Mathf.Max(contentH - 16f, settingsBaseY + panelHeight);
 
@@ -2484,11 +2671,11 @@ namespace BlockStoryLens
 
                 float hTextX = bigLogo.xMax + 14f;
                 float hTextW = Mathf.Max(120f, innerW - hTextX - pad);
-                Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hTextX, 9f, hTextW, 28f), modTitle, _menuDetailTitleStyle, Aether.Nano.NanoBrand.Paper, 0.45f);
+                Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hTextX, 9f, hTextW, 28f), modTitle, _menuDetailTitleStyle, activePal.TextPrimary, sh);
 
                 string metaLine = $"v{mod.Version}  ·  {mod.Author}";
                 if (mod.LoadOrder > 0) metaLine += $"  ·  #{mod.LoadOrder}";
-                Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hTextX, 39f, hTextW, 18f), metaLine, _menuDetailMetaStyle, Aether.Nano.NanoBrand.Mute, 0.3f);
+                Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(hTextX, 39f, hTextW, 18f), metaLine, _menuDetailMetaStyle, activePal.TextMuted, sh * 0.75f);
 
                 // Compact mono metadata chips (ID + Source file)
                 float chipX = pad;
@@ -2500,11 +2687,12 @@ namespace BlockStoryLens
                     DrawInfoChip(chipX, chipY, innerW - pad, Tr("Requires: ", "Req: ") + mod.Dependencies);
 
                 // Description
+                Color descCol = Color.Lerp(activePal.TextPrimary, activePal.TextMuted, 0.25f);
                 Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(pad, 98f, innerW - pad * 2f, 62f),
-                    modDesc, _menuDetailDescStyle, new Color(0.92f, 0.88f, 0.78f, 0.90f), 0.3f);
+                    modDesc, _menuDetailDescStyle, descCol, sh * 0.75f);
 
                 // Hairline divider
-                Aether.Nano.NanoSurface.FillRounded(new Rect(pad, 166f, innerW - pad * 2f, 1f), Aether.Nano.NanoBrand.Line, 0.5f);
+                Aether.Nano.NanoSurface.FillRounded(new Rect(pad, 166f, innerW - pad * 2f, 1f), activePal.PanelBorder, 0.5f);
 
                 // Built-in suite module tabs (horizontal squircle bar, zero green wood buttons)
                 if (hasModulePicker)
@@ -2513,7 +2701,7 @@ namespace BlockStoryLens
                     float barW = innerW - pad * 2f;
                     var barRect = new Rect(pad, barY, barW, 32f);
                     if (Event.current.type == EventType.Repaint)
-                        Aether.Nano.NanoSurface.DrawDebossedSlot(barRect, new Color(0.055f, 0.044f, 0.036f, 0.90f), Aether.Nano.NanoBrand.Line, 8f);
+                        Aether.Nano.NanoSurface.DrawDebossedSlot(barRect, activePal.PanelSlotBg, activePal.PanelSlotBorder, 8f);
 
                     int count = mod.FeatureIds.Length;
                     float segGap = 3f;
@@ -2531,21 +2719,29 @@ namespace BlockStoryLens
                         {
                             if (isSel)
                             {
-                                Aether.Nano.NanoSurface.FillRoundedGradient(segRect,
-                                    new Color(0.19f, 0.148f, 0.115f, 0.98f),
-                                    new Color(0.125f, 0.098f, 0.076f, 0.98f), 6f);
+                                Color actTop = activePal.IsLight
+                                    ? Color.Lerp(activePal.PanelBgTop, Color.white, 0.45f)
+                                    : Color.Lerp(activePal.PanelBgTop, activePal.Accent, 0.22f);
+                                Color actBot = activePal.IsLight
+                                    ? activePal.PanelBgBottom
+                                    : Color.Lerp(activePal.PanelBgBottom, activePal.Accent, 0.14f);
+                                actTop.a = 0.98f;
+                                actBot.a = 0.98f;
+                                Aether.Nano.NanoSurface.FillRoundedGradient(segRect, actTop, actBot, 6f);
                                 Aether.Nano.NanoSurface.StrokeRounded(segRect,
-                                    new Color(Aether.Nano.NanoBrand.Ember.r, Aether.Nano.NanoBrand.Ember.g, Aether.Nano.NanoBrand.Ember.b, 0.52f), 1f, 6f);
+                                    new Color(activePal.Accent.r, activePal.Accent.g, activePal.Accent.b, 0.72f), 1f, 6f);
                             }
                             else if (hov)
                             {
-                                Aether.Nano.NanoSurface.FillRounded(segRect, new Color(0.13f, 0.10f, 0.08f, 0.65f), 6f);
+                                Color hovBg = Color.Lerp(activePal.PanelBgTop, activePal.Accent, 0.10f);
+                                hovBg.a = 0.75f;
+                                Aether.Nano.NanoSurface.FillRounded(segRect, hovBg, 6f);
                             }
 
                             string tabLabel = Tr(feature.NameEn, feature.NameEs);
                             Aether.Nano.NanoSurface.DrawCrispLabel(segRect, tabLabel,
                                 _menuTabStyle,
-                                isSel ? Aether.Nano.NanoBrand.PaperLight : (hov ? Aether.Nano.NanoBrand.Paper : Aether.Nano.NanoBrand.Mute), 0.3f);
+                                isSel || hov ? activePal.TextPrimary : activePal.TextMuted, sh * 0.75f);
                         }
                     }
                 }
@@ -2622,24 +2818,26 @@ namespace BlockStoryLens
                     }
                     sy += 44f;
 
+                    Aether.Nano.NanoPaletteTokens curPal = Aether.Nano.NanoBrand.ActivePalette;
                     sy = Aether.Nano.NanoSurface.DrawSectionHeader(new Rect(pad, sy, colW, 28f), sy,
-                        es ? "Estilo de ventanas" : "Window style", HudCustomizerModule.UiDesignTheme.Value);
+                        es ? "Tema global de Aether" : "Global Aether theme",
+                        es ? curPal.NameEs : curPal.NameEn);
 
+                    sy = DrawGlobalThemePreviewStage(new Rect(pad, sy, colW, 148f), es);
+                    sy += 10f;
+
+                    string curThemeId = curPal.Id;
                     if (Aether.Nano.NanoSurface.DrawSegmented(new Rect(pad, sy, colW, 30f),
-                            es ? UiThemeRow1Es : UiThemeRow1En, HudCustomizerModule.UiDesignTheme.Value, out string t1))
-                    {
-                        HudCustomizerModule.UiDesignTheme.Value = t1;
-                        Aether.Nano.NanoThemes.Default = t1;
-                        Config.Save();
-                    }
+                            es ? UiThemeRow1Es : UiThemeRow1En, curThemeId, out string t1))
+                        ApplyGlobalTheme(t1);
                     sy += 34f;
                     if (Aether.Nano.NanoSurface.DrawSegmented(new Rect(pad, sy, colW, 30f),
-                            es ? UiThemeRow2Es : UiThemeRow2En, HudCustomizerModule.UiDesignTheme.Value, out string t2))
-                    {
-                        HudCustomizerModule.UiDesignTheme.Value = t2;
-                        Aether.Nano.NanoThemes.Default = t2;
-                        Config.Save();
-                    }
+                            es ? UiThemeRow2Es : UiThemeRow2En, curThemeId, out string t2))
+                        ApplyGlobalTheme(t2);
+                    sy += 34f;
+                    if (Aether.Nano.NanoSurface.DrawSegmented(new Rect(pad, sy, colW, 30f),
+                            es ? UiThemeRow3Es : UiThemeRow3En, curThemeId, out string t3))
+                        ApplyGlobalTheme(t3);
                     sy += 44f;
 
                     sy = Aether.Nano.NanoSurface.DrawSectionHeader(new Rect(pad, sy, colW, 28f), sy,
@@ -2768,9 +2966,9 @@ namespace BlockStoryLens
 
         private void DrawModLogoSlot(Rect slotRect, ModInfoEntry mod, string title, bool isSelected, bool isHero)
         {
+            Aether.Nano.NanoPaletteTokens pal = Aether.Nano.NanoBrand.ActivePalette;
             float slotRadius = isHero ? 10f : 7f;
-            Color bg = isHero ? new Color(0.055f, 0.044f, 0.034f, 0.94f) : new Color(0.045f, 0.036f, 0.028f, 0.92f);
-            Aether.Nano.NanoSurface.DrawDebossedSlot(slotRect, bg, Aether.Nano.NanoBrand.Line, slotRadius);
+            Aether.Nano.NanoSurface.DrawDebossedSlot(slotRect, pal.PanelSlotBg, pal.PanelSlotBorder, slotRadius);
 
             float inset = isHero ? 5f : 4f;
             var inner = new Rect(slotRect.x + inset, slotRect.y + inset, slotRect.width - inset * 2f, slotRect.height - inset * 2f);
@@ -2799,10 +2997,10 @@ namespace BlockStoryLens
                 float innerSz = isHero ? 10f : 7f;
                 Aether.Nano.NanoSurface.DrawRhombus(
                     new Rect(slotRect.center.x - outer * 0.5f, slotRect.center.y - outer * 0.5f, outer, outer),
-                    Aether.Nano.NanoBrand.Ok, false);
+                    pal.Ok, false);
                 Aether.Nano.NanoSurface.DrawRhombus(
                     new Rect(slotRect.center.x - innerSz * 0.5f, slotRect.center.y - innerSz * 0.5f, innerSz, innerSz),
-                    Aether.Nano.NanoBrand.Ok, true);
+                    pal.Ok, true);
                 return;
             }
 
@@ -2817,18 +3015,19 @@ namespace BlockStoryLens
             // 5. Crisp Gloock monogram fallback
             string initial = string.IsNullOrEmpty(title) ? "?" : title.Substring(0, 1).ToUpperInvariant();
             GUIStyle monogramStyle = isHero ? _menuDetailTitleStyle : _menuInitialStyle;
-            Color ink = isSelected ? Aether.Nano.NanoBrand.Ember : Aether.Nano.NanoBrand.Paper;
-            Aether.Nano.NanoSurface.DrawCrispLabel(slotRect, initial, monogramStyle, ink, isHero ? 0.4f : 0.35f);
+            Color ink = isSelected ? pal.Accent : pal.TextPrimary;
+            Aether.Nano.NanoSurface.DrawCrispLabel(slotRect, initial, monogramStyle, ink, pal.IsLight ? 0f : (isHero ? 0.4f : 0.35f));
         }
 
         private static float DrawInfoChip(float x, float y, float maxX, string text)
         {
             if (string.IsNullOrEmpty(text)) return x;
+            Aether.Nano.NanoPaletteTokens pal = Aether.Nano.NanoBrand.ActivePalette;
             _menuMeasure.text = text;
             float w = Mathf.Min(maxX - x, _menuChipStyle.CalcSize(_menuMeasure).x + 14f);
             if (w < 28f) return x;
             Aether.Nano.NanoSurface.DrawChip(new Rect(x, y, w, 18f), text, _menuChipStyle,
-                new Color(0.075f, 0.060f, 0.048f, 0.92f), Aether.Nano.NanoBrand.Line, Aether.Nano.NanoBrand.Mute, 4f);
+                pal.PanelBgTop, pal.PanelBorder, pal.TextMuted, 4f);
             return x + w + 6f;
         }
     }

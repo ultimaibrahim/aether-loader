@@ -266,8 +266,19 @@ namespace BlockStoryLens
             float sendBtnW = 166f;
             float noteW = Mathf.Max(180f, colW - sendBtnW - 8f);
             var noteRect = new Rect(pad, sy, noteW, 30f);
-            Aether.Nano.NanoSurface.DrawDebossedSlot(noteRect, new Color(0.055f, 0.044f, 0.036f, 0.94f), Aether.Nano.NanoBrand.Line, 7f);
-            healthNote = GUI.TextField(new Rect(noteRect.x + 6f, noteRect.y + 4f, noteRect.width - 12f, noteRect.height - 8f), healthNote ?? string.Empty, 300);
+            var mhPal = Aether.Nano.NanoBrand.ActivePalette;
+            healthNote = Aether.Nano.NanoTextInput.Draw(
+                "aether:mod_health_note",
+                noteRect,
+                healthNote ?? string.Empty,
+                300,
+                null,
+                Tr("Describe the issue (optional)…", "Describe el problema (opcional)…"),
+                null,
+                drawChrome: true,
+                bgColor: mhPal.PanelSlotBg,
+                radius: 7f,
+                paddingLeft: 10f);
 
             bool busy = Aether.UI.Diagnostics.ProblemReports.Status == Aether.UI.Diagnostics.ProblemReports.State.Sending;
             if (Aether.Nano.NanoSurface.DrawActionButton(new Rect(pad + noteW + 8f, sy, sendBtnW, 30f),
@@ -306,52 +317,57 @@ namespace BlockStoryLens
 
         private void DrawHealthCard(Rect rect, string title, string value, string subtitle, Color valueColor)
         {
-            Aether.Nano.NanoSurface.FillRoundedGradient(rect,
-                new Color(0.105f, 0.084f, 0.066f, 0.94f),
-                new Color(0.068f, 0.054f, 0.042f, 0.96f), 8f);
-            Aether.Nano.NanoSurface.StrokeRounded(rect, Aether.Nano.NanoBrand.Line, 1f, 8f);
+            var pal = Aether.Nano.NanoBrand.ActivePalette;
+            float sh = pal.IsLight ? 0f : 0.25f;
+            Aether.Nano.NanoSurface.FillRoundedGradient(rect, pal.PanelBgTop, pal.PanelBgBottom, 8f);
+            Aether.Nano.NanoSurface.StrokeRounded(rect, pal.PanelBorder, 1f, 8f);
 
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(rect.x + 10f, rect.y + 5f, rect.width - 20f, 14f),
-                title, _healthKickerStyle!, Aether.Nano.NanoBrand.Mute, 0.25f);
+                title, _healthKickerStyle!, pal.TextMuted, sh);
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(rect.x + 10f, rect.y + 19f, rect.width - 20f, 22f),
-                value, _healthValStyle!, valueColor, 0.35f);
+                value, _healthValStyle!, valueColor, sh);
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(rect.x + 10f, rect.y + 40f, rect.width - 20f, 14f),
-                subtitle, _healthSubStyle!, Aether.Nano.NanoBrand.Mute, 0.25f);
+                subtitle, _healthSubStyle!, pal.TextMuted, sh);
         }
 
         private void DrawHealthRow(Rect rect, ModHealthRow row)
         {
-            Aether.Nano.NanoSurface.FillRounded(rect, new Color(0.072f, 0.058f, 0.046f, 0.85f), 8f);
-            Aether.Nano.NanoSurface.StrokeRounded(rect, Aether.Nano.NanoBrand.Line, 1f, 8f);
+            var pal = Aether.Nano.NanoBrand.ActivePalette;
+            float sh = pal.IsLight ? 0f : 0.25f;
+            Aether.Nano.NanoSurface.FillRounded(rect, pal.PanelSlotBg, 8f);
+            Aether.Nano.NanoSurface.StrokeRounded(rect, pal.PanelSlotBorder, 1f, 8f);
 
             Color statusColor = !row.PathExists
-                ? Aether.Nano.NanoBrand.Bad
-                : (row.MetadataOk ? Aether.Nano.NanoBrand.Ok : Aether.Nano.NanoBrand.Warn);
+                ? pal.Bad
+                : (row.MetadataOk ? pal.Ok : pal.Warn);
 
             Aether.Nano.NanoSurface.DrawRhombus(new Rect(rect.x + 10f, rect.y + 11f, 8f, 8f), statusColor, true);
 
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(rect.x + 25f, rect.y + 5f, rect.width - 190f, 18f),
-                row.Name, _healthRowTitle!, Aether.Nano.NanoBrand.Paper, 0.35f);
+                row.Name, _healthRowTitle!, pal.TextPrimary, sh);
 
             string meta = $"{row.Id}  ·  v{row.Version}  ·  {row.Author}";
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(rect.x + 25f, rect.y + 22f, rect.width - 190f, 14f),
-                meta, _healthRowMeta!, Aether.Nano.NanoBrand.Mute, 0.25f);
+                meta, _healthRowMeta!, pal.TextMuted, sh);
 
             string path = row.PathExists
                 ? $"{Path.GetFileName(row.Path)}  ({row.SizeKb} KB)"
                 : (string.IsNullOrEmpty(row.Path) ? Tr("no source path", "sin ruta de origen") : row.Path);
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(rect.x + 25f, rect.y + 35f, rect.width - 190f, 12f),
-                path, _healthRowMeta!, row.PathExists ? new Color(0.55f, 0.50f, 0.43f, 1f) : Aether.Nano.NanoBrand.Bad, 0.2f);
+                path, _healthRowMeta!, row.PathExists ? pal.TextMuted : pal.Bad, sh);
 
             float rightEdge = rect.xMax - 10f;
+            Color chipBg = pal.IsLight
+                ? new Color(statusColor.r, statusColor.g, statusColor.b, 0.16f)
+                : new Color(statusColor.r * 0.22f, statusColor.g * 0.22f, statusColor.b * 0.22f, 0.92f);
             Aether.Nano.NanoSurface.DrawChip(new Rect(rightEdge - 62f, rect.y + 8f, 62f, 18f),
                 row.StatusText, _healthChipStyle!,
-                new Color(statusColor.r * 0.22f, statusColor.g * 0.22f, statusColor.b * 0.22f, 0.92f),
+                chipBg,
                 new Color(statusColor.r, statusColor.g, statusColor.b, 0.65f), statusColor, 4f);
 
             Aether.Nano.NanoSurface.DrawCrispLabel(new Rect(rightEdge - 140f, rect.y + 9f, 70f, 16f),
                 $"#{row.LoadOrder}" + (row.Modules > 0 ? $" · {row.Modules}" : ""),
-                _healthRowMeta!, Aether.Nano.NanoBrand.Mute, 0.25f);
+                _healthRowMeta!, pal.TextMuted, sh);
         }
 
         private void WriteModHealthReport()

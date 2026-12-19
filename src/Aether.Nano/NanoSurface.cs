@@ -487,32 +487,34 @@ namespace Aether.Nano
         private static void EnsureControlStyles()
         {
             if (_sectionTitle != null) return;
-            _sectionTitle = NanoBrand.Style(NanoBrand.Mono, 11, NanoBrand.Ember);
-            _sectionSub = NanoBrand.Style(NanoBrand.Body, 11, NanoBrand.Mute, TextAnchor.MiddleRight);
-            _rowLabel = NanoBrand.Style(NanoBrand.BodySemi, 13, NanoBrand.Paper);
-            _monoVal = NanoBrand.Style(NanoBrand.Mono, 12, NanoBrand.Paper, TextAnchor.MiddleRight);
-            _monoChip = NanoBrand.Style(NanoBrand.Mono, 10, NanoBrand.Ember, TextAnchor.MiddleCenter);
+            _sectionTitle = NanoBrand.Style(NanoBrand.Mono, 12, NanoBrand.EmberSoft);
+            _sectionSub = NanoBrand.Style(NanoBrand.Body, 12, NanoBrand.Mute, TextAnchor.MiddleRight);
+            _rowLabel = NanoBrand.Style(NanoBrand.BodySemi, 13, NanoBrand.PaperLight);
+            _monoVal = NanoBrand.Style(NanoBrand.Mono, 12, NanoBrand.PaperLight, TextAnchor.MiddleRight);
+            _monoChip = NanoBrand.Style(NanoBrand.Mono, 11, NanoBrand.EmberSoft, TextAnchor.MiddleCenter);
             _segIdle = NanoBrand.Style(NanoBrand.BodySemi, 12, NanoBrand.Mute, TextAnchor.MiddleCenter);
-            _segActive = NanoBrand.Style(NanoBrand.BodySemi, 12, NanoBrand.Paper, TextAnchor.MiddleCenter);
+            _segActive = NanoBrand.Style(NanoBrand.BodySemi, 12, NanoBrand.PaperLight, TextAnchor.MiddleCenter);
             _btnPrimary = NanoBrand.Style(NanoBrand.BodySemi, 12, new Color(0.08f, 0.05f, 0.02f, 1f), TextAnchor.MiddleCenter);
-            _btnSecondary = NanoBrand.Style(NanoBrand.BodySemi, 12, NanoBrand.Paper, TextAnchor.MiddleCenter);
+            _btnSecondary = NanoBrand.Style(NanoBrand.BodySemi, 12, NanoBrand.PaperLight, TextAnchor.MiddleCenter);
         }
 
-        /// <summary>Editorial uppercase mono kicker with an ember hairline accent beneath.</summary>
+        /// <summary>Editorial uppercase mono kicker with a hairline accent beneath, following <see cref="NanoBrand.ActivePalette"/>.</summary>
         public static float DrawSectionHeader(Rect area, float y, string title, string rightNote = null)
         {
             EnsureControlStyles();
-            var labelRect = new Rect(area.x, y, area.width, 18f);
-            DrawCrispLabel(labelRect, title.ToUpperInvariant(), _sectionTitle, NanoBrand.Ember, 0.35f);
+            NanoPaletteTokens pal = NanoBrand.ActivePalette;
+            float sh = pal.IsLight ? 0f : 0.35f;
+            var labelRect = new Rect(area.x, y, area.width, 19f);
+            DrawCrispLabel(labelRect, title.ToUpperInvariant(), _sectionTitle, pal.AccentSoft, sh);
             if (!string.IsNullOrEmpty(rightNote))
-                DrawCrispLabel(labelRect, rightNote, _sectionSub, NanoBrand.Mute, 0.25f);
+                DrawCrispLabel(labelRect, rightNote, _sectionSub, pal.TextMuted, sh * 0.8f);
 
-            float lineY = y + 20f;
-            FillRounded(new Rect(area.x, lineY, area.width, 1f), NanoBrand.Line, 0.5f);
-            return y + 28f;
+            float lineY = y + 21f;
+            FillRounded(new Rect(area.x, lineY, area.width, 1f), pal.PanelBorder, 0.5f);
+            return y + 29f;
         }
 
-        /// <summary>Tactile squircle row with a custom Aether switch (ember track + paper knob).</summary>
+        /// <summary>Tactile squircle row with a custom Aether switch following <see cref="NanoBrand.ActivePalette"/>.</summary>
         public static bool DrawToggleRow(Rect rect, string label, bool value, string keyHint = null)
         {
             EnsureControlStyles();
@@ -521,10 +523,14 @@ namespace Aether.Nano
 
             if (Event.current.type == EventType.Repaint)
             {
+                NanoPaletteTokens pal = NanoBrand.ActivePalette;
+                float sh = pal.IsLight ? 0f : 0.35f;
+                Color baseBg = pal.PanelSlotBg;
                 Color bg = hover
-                    ? new Color(0.14f, 0.11f, 0.09f, 0.90f)
-                    : new Color(0.08f, 0.065f, 0.052f, 0.72f);
-                Color border = hover ? new Color(0.30f, 0.23f, 0.17f, 0.95f) : NanoBrand.Line;
+                    ? Color.Lerp(baseBg, pal.Accent, pal.IsLight ? 0.10f : 0.14f)
+                    : baseBg;
+                bg.a = hover ? 0.96f : 0.90f;
+                Color border = hover ? new Color(pal.Accent.r, pal.Accent.g, pal.Accent.b, 0.72f) : pal.PanelSlotBorder;
                 FillRounded(rect, bg, 8f);
                 StrokeRounded(rect, border, 1f, 8f);
 
@@ -537,25 +543,25 @@ namespace Aether.Nano
                 if (!string.IsNullOrEmpty(keyHint))
                 {
                     float keyW = Mathf.Max(28f, _monoChip.CalcSize(new GUIContent(keyHint)).x + 12f);
-                    var keyRect = new Rect(rightLimit - keyW, rect.y + (rect.height - 18f) * 0.5f, keyW, 18f);
-                    DrawChip(keyRect, keyHint, _monoChip, NanoBrand.InkSoft, NanoBrand.Line, NanoBrand.Ember, 4f);
+                    var keyRect = new Rect(rightLimit - keyW, rect.y + (rect.height - 19f) * 0.5f, keyW, 19f);
+                    DrawChip(keyRect, keyHint, _monoChip, pal.PanelBgTop, pal.PanelBorder, pal.AccentSoft, 4f);
                     rightLimit = keyRect.x - 8f;
                 }
 
                 DrawCrispLabel(new Rect(rect.x + 11f, rect.y, Mathf.Max(40f, rightLimit - rect.x - 11f), rect.height),
-                    label, _rowLabel, value ? NanoBrand.Paper : NanoBrand.Mute, 0.35f);
+                    label, _rowLabel, value ? pal.TextPrimary : pal.TextMuted, sh);
 
                 // Custom switch track + geometric squircle knob
                 var trackRect = new Rect(switchX, switchY, switchW, switchH);
-                Color trackFill = value ? NanoBrand.Ember : NanoBrand.InkSoft;
-                Color trackBorder = value ? new Color(1f, 0.70f, 0.48f, 0.55f) : NanoBrand.Line;
+                Color trackFill = value ? (pal.IsNativeWood ? new Color(0.48f, 0.78f, 0.20f, 1f) : pal.Accent) : pal.PanelBgTop;
+                Color trackBorder = value ? new Color(pal.AccentSoft.r, pal.AccentSoft.g, pal.AccentSoft.b, 0.75f) : pal.PanelBorder;
                 FillRounded(trackRect, trackFill, switchH * 0.5f);
                 StrokeRounded(trackRect, trackBorder, 1f, switchH * 0.5f);
 
                 float knobSize = switchH - 6f;
                 float knobX = value ? (trackRect.xMax - knobSize - 3f) : (trackRect.x + 3f);
                 var knobRect = new Rect(knobX, trackRect.y + 3f, knobSize, knobSize);
-                Color knobColor = value ? new Color(0.11f, 0.07f, 0.04f, 1f) : NanoBrand.Mute;
+                Color knobColor = value ? pal.OnAccent : pal.TextPrimary;
                 FillRounded(knobRect, knobColor, 4.5f);
             }
 
@@ -569,9 +575,10 @@ namespace Aether.Nano
             next = current;
             if (options == null || options.Length == 0) return false;
 
+            NanoPaletteTokens pal = NanoBrand.ActivePalette;
             bool changed = false;
             if (Event.current.type == EventType.Repaint)
-                DrawDebossedSlot(rect, new Color(0.06f, 0.048f, 0.038f, 0.88f), NanoBrand.Line, 8f);
+                DrawDebossedSlot(rect, pal.PanelSlotBg, pal.PanelSlotBorder, 8f);
 
             float pad = 3f;
             float gap = 3f;
@@ -593,19 +600,31 @@ namespace Aether.Nano
 
                 if (Event.current.type == EventType.Repaint)
                 {
+                    float sh = pal.IsLight ? 0f : 0.35f;
                     if (active)
                     {
-                        Color accent = opt.Swatch ?? NanoBrand.Ember;
-                        FillRoundedGradient(segRect, new Color(0.20f, 0.155f, 0.12f, 0.98f), new Color(0.13f, 0.10f, 0.078f, 0.98f), 6f);
+                        Color accent = opt.Swatch ?? pal.Accent;
+                        Color actTop = pal.IsLight
+                            ? Color.Lerp(pal.PanelBgTop, Color.white, 0.45f)
+                            : Color.Lerp(pal.PanelBgTop, accent, 0.22f);
+                        Color actBot = pal.IsLight
+                            ? pal.PanelBgBottom
+                            : Color.Lerp(pal.PanelBgBottom, accent, 0.14f);
+                        actTop.a = 0.98f;
+                        actBot.a = 0.98f;
+                        FillRoundedGradient(segRect, actTop, actBot, 6f);
                         FillRounded(new Rect(segRect.x + 5f, segRect.y + 1f, Mathf.Max(4f, segRect.width - 10f), 1f),
-                            new Color(1f, 0.96f, 0.90f, 0.10f), 0.5f);
-                        StrokeRounded(segRect, new Color(accent.r, accent.g, accent.b, 0.52f), 1f, 6f);
+                            pal.PanelSpecular, 0.5f);
+                        StrokeRounded(segRect, new Color(accent.r, accent.g, accent.b, 0.80f), 1f, 6f);
                     }
                     else if (hover)
                     {
-                        FillRounded(segRect, new Color(0.14f, 0.11f, 0.085f, 0.65f), 6f);
+                        Color hov = Color.Lerp(pal.PanelBgTop, pal.Accent, 0.12f);
+                        hov.a = 0.80f;
+                        FillRounded(segRect, hov, 6f);
                     }
 
+                    Color labelCol = active || hover ? pal.TextPrimary : pal.TextMuted;
                     if (opt.Swatch.HasValue)
                     {
                         float dot = 7f;
@@ -615,12 +634,11 @@ namespace Aether.Nano
                         float startX = segRect.x + (segRect.width - totalW) * 0.5f;
                         FillRounded(new Rect(startX, segRect.y + (segRect.height - dot) * 0.5f, dot, dot), opt.Swatch.Value, 2.5f);
                         DrawCrispLabel(new Rect(startX + dot + 5f, segRect.y, labelW + 4f, segRect.height),
-                            opt.Label, st, active ? NanoBrand.Paper : (hover ? NanoBrand.Paper : NanoBrand.Mute), 0.3f);
+                            opt.Label, st, labelCol, sh);
                     }
                     else
                     {
-                        DrawCrispLabel(segRect, opt.Label, active ? _segActive : _segIdle,
-                            active ? NanoBrand.Paper : (hover ? NanoBrand.Paper : NanoBrand.Mute), 0.3f);
+                        DrawCrispLabel(segRect, opt.Label, active ? _segActive : _segIdle, labelCol, sh);
                     }
                 }
             }
@@ -630,7 +648,7 @@ namespace Aether.Nano
 
         /// <summary>
         /// Custom squircle slider replacing Unity's native GUI.HorizontalSlider: debossed track,
-        /// ember progress fill, beveled geometric thumb, and right-aligned JetBrains Mono readout.
+        /// accent progress fill, beveled geometric thumb, and right-aligned JetBrains Mono readout.
         /// </summary>
         public static float DrawSlider(Rect rect, string label, float value, float min, float max, string valueText, float step = 0f, float labelWidth = 122f)
         {
@@ -676,25 +694,27 @@ namespace Aether.Nano
 
             if (ev.type == EventType.Repaint)
             {
+                NanoPaletteTokens pal = NanoBrand.ActivePalette;
+                float sh = pal.IsLight ? 0f : 0.35f;
                 bool active = GUIUtility.hotControl == id;
                 bool hover = hitRect.Contains(ev.mousePosition);
                 float t = max > min ? Mathf.Clamp01((nextValue - min) / (max - min)) : 0f;
 
                 DrawCrispLabel(new Rect(rect.x, rect.y, labelWidth - 6f, rect.height), label, _rowLabel,
-                    active || hover ? NanoBrand.Paper : NanoBrand.Mute, 0.35f);
+                    active || hover ? pal.TextPrimary : pal.TextMuted, sh);
 
                 // Recessed track
                 float trackH = 6f;
                 float trackY = rect.y + (rect.height - trackH) * 0.5f;
                 var trackRect = new Rect(trackX, trackY, trackW, trackH);
-                DrawDebossedSlot(trackRect, new Color(0.05f, 0.04f, 0.03f, 0.92f), NanoBrand.Line, 3f);
+                DrawDebossedSlot(trackRect, pal.PanelSlotBg, pal.PanelSlotBorder, 3f);
 
-                // Active ember fill
+                // Active accent fill
                 float fillW = trackW * t;
                 if (fillW > 2f)
                 {
                     FillRoundedGradient(new Rect(trackX + 1f, trackY + 1f, Mathf.Max(2f, fillW - 1f), trackH - 2f),
-                        NanoBrand.EmberSoft, NanoBrand.EmberDeep, 2f);
+                        pal.AccentSoft, pal.AccentDeep, 2f);
                 }
 
                 // Geometric squircle thumb
@@ -706,15 +726,17 @@ namespace Aether.Nano
                 if (active || hover)
                 {
                     FillRounded(new Rect(thumbRect.x - 3f, thumbRect.y - 3f, thumbRect.width + 6f, thumbRect.height + 6f),
-                        new Color(NanoBrand.Ember.r, NanoBrand.Ember.g, NanoBrand.Ember.b, active ? 0.24f : 0.14f), 7f);
+                        new Color(pal.Accent.r, pal.Accent.g, pal.Accent.b, active ? 0.24f : 0.14f), 7f);
                 }
 
-                FillRoundedGradient(thumbRect, NanoBrand.PaperLight, NanoBrand.Paper, 4.5f);
-                StrokeRounded(thumbRect, active ? NanoBrand.Ember : new Color(0.20f, 0.15f, 0.11f, 0.9f), 1.2f, 4.5f);
+                Color thumbTop = pal.IsLight ? Color.white : NanoBrand.PaperLight;
+                Color thumbBot = pal.IsLight ? pal.PanelSlotBg : NanoBrand.Paper;
+                FillRoundedGradient(thumbRect, thumbTop, thumbBot, 4.5f);
+                StrokeRounded(thumbRect, active ? pal.Accent : pal.PanelBorder, 1.2f, 4.5f);
 
                 // Right-aligned JetBrains Mono value readout
                 DrawCrispLabel(new Rect(rect.xMax - valueW, rect.y, valueW, rect.height),
-                    valueText, _monoVal, active ? NanoBrand.Ember : NanoBrand.Paper, 0.35f);
+                    valueText, _monoVal, active ? pal.Accent : pal.TextPrimary, sh);
             }
 
             return nextValue;
@@ -728,7 +750,7 @@ namespace Aether.Nano
             return Mathf.Clamp(raw, min, max);
         }
 
-        /// <summary>Tactile Aether squircle action button (primary ember or secondary ink).</summary>
+        /// <summary>Tactile Aether squircle action button (primary accent or secondary surface).</summary>
         public static bool DrawActionButton(Rect rect, string label, bool primary = false)
         {
             EnsureControlStyles();
@@ -737,23 +759,38 @@ namespace Aether.Nano
 
             if (Event.current.type == EventType.Repaint)
             {
+                NanoPaletteTokens pal = NanoBrand.ActivePalette;
                 if (primary)
                 {
-                    Color top = hover ? NanoBrand.EmberSoft : NanoBrand.Ember;
-                    Color bot = hover ? NanoBrand.Ember : NanoBrand.EmberDeep;
-                    FillRoundedGradient(rect, top, bot, 8f);
-                    FillRounded(new Rect(rect.x + 6f, rect.y + 1f, Mathf.Max(4f, rect.width - 12f), 1f),
-                        new Color(1f, 1f, 1f, 0.30f), 0.5f);
-                    StrokeRounded(rect, new Color(1f, 0.72f, 0.52f, 0.55f), 1f, 8f);
-                    DrawCrispLabel(rect, label, _btnPrimary, new Color(0.08f, 0.04f, 0.01f, 1f), 0f);
+                    if (pal.IsNativeWood)
+                    {
+                        Color top = hover ? new Color(0.58f, 0.88f, 0.26f, 1f) : new Color(0.48f, 0.78f, 0.20f, 1f);
+                        Color bot = hover ? new Color(0.42f, 0.70f, 0.16f, 1f) : new Color(0.34f, 0.58f, 0.12f, 1f);
+                        FillRoundedGradient(rect, top, bot, 7f);
+                        StrokeRounded(rect, new Color(0.16f, 0.30f, 0.05f, 0.95f), 1.2f, 7f);
+                        DrawCrispLabel(rect, label, _btnPrimary, Color.white, 0.65f);
+                    }
+                    else
+                    {
+                        Color top = hover ? pal.AccentSoft : pal.Accent;
+                        Color bot = hover ? pal.Accent : pal.AccentDeep;
+                        FillRoundedGradient(rect, top, bot, 8f);
+                        FillRounded(new Rect(rect.x + 6f, rect.y + 1f, Mathf.Max(4f, rect.width - 12f), 1f),
+                            new Color(1f, 1f, 1f, 0.28f), 0.5f);
+                        StrokeRounded(rect, new Color(pal.AccentSoft.r, pal.AccentSoft.g, pal.AccentSoft.b, 0.55f), 1f, 8f);
+                        DrawCrispLabel(rect, label, _btnPrimary, pal.OnAccent, 0f);
+                    }
                 }
                 else
                 {
-                    Color top = hover ? new Color(0.18f, 0.14f, 0.11f, 0.96f) : new Color(0.12f, 0.095f, 0.075f, 0.92f);
-                    Color bot = hover ? new Color(0.13f, 0.10f, 0.08f, 0.96f) : new Color(0.08f, 0.065f, 0.052f, 0.92f);
+                    float sh = pal.IsLight ? 0f : 0.35f;
+                    Color top = hover ? Color.Lerp(pal.PanelBgTop, pal.Accent, 0.16f) : pal.PanelBgTop;
+                    Color bot = hover ? Color.Lerp(pal.PanelBgBottom, pal.Accent, 0.10f) : pal.PanelBgBottom;
+                    top.a = 0.96f;
+                    bot.a = 0.96f;
                     FillRoundedGradient(rect, top, bot, 8f);
-                    StrokeRounded(rect, hover ? NanoBrand.Ember : NanoBrand.Line, 1f, 8f);
-                    DrawCrispLabel(rect, label, _btnSecondary, hover ? NanoBrand.PaperLight : NanoBrand.Paper, 0.35f);
+                    StrokeRounded(rect, hover ? pal.Accent : pal.PanelBorder, 1f, 8f);
+                    DrawCrispLabel(rect, label, _btnSecondary, pal.TextPrimary, sh);
                 }
             }
 

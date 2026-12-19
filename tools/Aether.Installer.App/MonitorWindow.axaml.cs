@@ -1,4 +1,8 @@
 using System.Diagnostics;
+using System.Net.Http;
+using System.Text;
+using System.Text.RegularExpressions;
+using Aether.Core.Diagnostics;
 using Aether.Installer.Lattice;
 using Avalonia;
 using Avalonia.Controls;
@@ -66,6 +70,8 @@ public sealed partial class MonitorWindow : Window
         LogFiles.SelectionChanged += (_, _) => ShowSelectedLog();
         OpenLogs.Click += (_, _) => { if (_game != null) Opener.Folder(Path.Combine(_game, "Aether", "Logs")); };
         OpenMods.Click += (_, _) => { if (_game != null) Opener.Folder(Path.Combine(_game, InstallLayout.ModsDir)); };
+        ReportToggleButton.Click += (_, _) => ReportCard.IsVisible = !ReportCard.IsVisible;
+        SendReportButton.Click += async (_, _) => await SendProblemReportAsync();
         UpdateButton.Click += OnUpdateAether;
         UpdateAllButton.Click += async (_, _) => await UpdateAll();
         SearchBox.TextChanged += (_, _) => RenderCatalog();
@@ -115,6 +121,12 @@ public sealed partial class MonitorWindow : Window
         LogsTitle.Text = T("Problems and logs", "Fallos y logs");
         OpenLogs.Content = T("Open logs folder", "Abrir carpeta de logs");
         OpenMods.Content = T("Open mods folder", "Abrir carpeta de mods");
+        ReportToggleButton.Content = T("Report a problem", "Reportar un problema");
+        ReportPrivacyNote.Text = T(
+            "Sends Aether status, installed mods and the end of the selected log (or LogOutput.log) to Lattice. Personal paths, user names, Steam IDs, emails and IPs are removed before sending. Deleted after 90 days.",
+            "Envía el estado de Aether, los mods instalados y el final del registro seleccionado (o LogOutput.log) a Lattice. Se quitan rutas personales, usuario, Steam ID, correos e IP antes de enviar. Se borra en 90 días.");
+        ReportNoteBox.Watermark = T("Describe what happened, e.g. game does not start (optional)…", "Describe qué pasó, ej. el juego no arranca (opcional)…");
+        SendReportButton.Content = T("Send report", "Enviar reporte");
         ForumTitle.Text = T("Modding Guide", "Guía de modding");
         ForumSummary.Text = T(
             "17 pinned guides (pure BepInEx & Aether Nano 1.0.3) and 3 solved reference cases. Click any thread to open it in your browser.",
@@ -213,7 +225,7 @@ public sealed partial class MonitorWindow : Window
     private void RenderStatus()
     {
         StatusHost.Children.Clear();
-        CheckReport report = Doctor.Run(_game!);
+        CheckReport report = Doctor.Run(_game!, spanish: Es);
         _issueCount = report.Issues;
         foreach (Check c in report.Checks) StatusHost.Children.Add(StatusRow(c.Level, c.Message));
         if (report.ConflictReport != null)
@@ -922,6 +934,152 @@ public sealed partial class MonitorWindow : Window
             LogText.CaretIndex = LogText.Text.Length;
         }
         catch (IOException ex) { LogText.Text = T("Could not read the file: ", "No se pudo leer el archivo: ") + ex.Message; }
+    }
+
+    private const string ReportEndpoint = "https://lattice.ultimaibrahim.dev/api/crash-reports";
+    private bool _sendingReport;
+
+    private async Task SendProblemReportAsync()
+    {
+        if (_sendingReport) return;
+        _sendingReport = true;
+        SendReportButton.IsEnabled = false;
+        ReportStatusText.IsVisible = true;
+        ReportStatusText.Foreground = B(Mute);
+        ReportStatusText.Text = T("Sending…", "Enviando…");
+
+        try
+        {
+            string note = (ReportNoteBox.Text ?? string.Empty).Trim();
+            if (note.Length == 0) note = T("Sent from Aether Monitor.", "Enviado desde Aether Monitor.");
+            string json = await Task.Run(() => BuildMonitorReportJson(note));
+
+            using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(20) };
+            using var req = new HttpRequestMessage(HttpMethod.Post, ReportEndpoint)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json"),
+            };
+            req.Headers.Add("X-Lattice", "1");
+
+            using HttpResponseMessage res = await http.SendAsync(req);
+            string body = await res.Content.ReadAsStringAsync();
+            var match = Regex.Match(body, "\"code\"\\s*:\\s*\"(AE-[0-9A-Z]{5})\"");
+            if ((int)res.StatusCode == 201 && match.Success)
+            {
+                ReportStatusText.Foreground = B(Jade);
+                ReportStatusText.Text = T($"Sent. Your report code: {match.Groups[1].Value}", $"Enviado. Tu código de reporte: {match.Groups[1].Value}");
+                ReportNoteBox.Text = string.Empty;
+            }
+            else if ((int)res.StatusCode == 429)
+            {
+                ReportStatusText.Foreground = B(Amber);
+                ReportStatusText.Text = T("Too many reports in a short time. Try again in a while.", "Demasiados reportes en poco tiempo. Prueba más tarde.");
+            }
+            else
+            {
+                ReportStatusText.Foreground = B(Garnet);
+                ReportStatusText.Text = T($"Lattice did not accept the report (http_{(int)res.StatusCode}).", $"Lattice no aceptó el reporte (http_{(int)res.StatusCode}).");
+            }
+        }
+        catch (Exception)
+        {
+            ReportStatusText.Foreground = B(Garnet);
+            ReportStatusText.Text = T("Could not reach Lattice. Check your connection and try again.", "No se pudo llegar a Lattice. Revisa tu conexión y vuelve a intentar.");
+        }
+        finally
+        {
+            _sendingReport = false;
+            SendReportButton.IsEnabled = true;
+        }
+    }
+
+    private string BuildMonitorReportJson(string note)
+    {
+        static string JsonQ(string? s)
+        {
+            if (s == null) return "null";
+            s = ReportPrivacy.Scrub(s);
+            var sb = new StringBuilder(s.Length + 2).Append('"');
+            foreach (char c in s)
+            {
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    default:
+                        if (c < 0x20) sb.Append("\\u").Append(((int)c).ToString("x4"));
+                        else sb.Append(c);
+                        break;
+                }
+            }
+            return sb.Append('"').ToString();
+        }
+
+        static string Clip(string s, int max) => s.Length > max ? s[^max..] : s;
+
+        string ver = typeof(MonitorWindow).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+        var sb = new StringBuilder(4096);
+        sb.Append("{\"v\":1,\"source\":\"monitor\",\"auto\":false");
+        sb.Append(",\"client\":").Append(JsonQ("aether-monitor " + ver));
+        sb.Append(",\"game\":\"Block Story\"");
+        sb.Append(",\"os\":").Append(JsonQ(System.Runtime.InteropServices.RuntimeInformation.OSDescription));
+        sb.Append(",\"blamed\":null");
+        sb.Append(",\"error\":{\"type\":null,\"message\":null,\"stack\":null}");
+        sb.Append(",\"mods\":[");
+
+        if (_game != null && Directory.Exists(_game))
+        {
+            var mods = ModList.Read(_game).Assemblies.Where(a => a.Role != AssemblyRole.Core && a.Enabled).ToList();
+            bool first = true;
+            foreach (var m in mods)
+            {
+                string id = Path.GetFileNameWithoutExtension(m.Name);
+                string mv = ModInspector.Inspect(m.Path).Version ?? "0.0.0";
+                if (!first) sb.Append(',');
+                first = false;
+                sb.Append("{\"id\":").Append(JsonQ(id)).Append(",\"version\":").Append(JsonQ(mv)).Append('}');
+            }
+        }
+        sb.Append(']');
+
+        string logText = string.Empty;
+        try
+        {
+            var doc = Doctor.Run(_game, spanish: false);
+            var docSb = new StringBuilder();
+            docSb.AppendLine("=== Doctor ===");
+            foreach (var c in doc.Checks) docSb.Append('[').Append(c.Badge).Append("] ").AppendLine(c.Message);
+
+            string? targetLog = null;
+            int idx = Dispatcher.UIThread.Invoke(() => LogFiles.SelectedIndex);
+            if (idx >= 0 && idx < _logPaths.Count && File.Exists(_logPaths[idx])) targetLog = _logPaths[idx];
+            else if (_game != null)
+            {
+                string fallback = Path.Combine(_game, "BepInEx", "LogOutput.log");
+                if (File.Exists(fallback)) targetLog = fallback;
+            }
+
+            if (targetLog != null)
+            {
+                using var fs = new FileStream(targetLog, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                long start = Math.Max(0, fs.Length - 40000L);
+                fs.Seek(start, SeekOrigin.Begin);
+                using var reader = new StreamReader(fs, Encoding.UTF8);
+                string tail = reader.ReadToEnd();
+                if (start > 0) { int nl = tail.IndexOf('\n'); if (nl >= 0) tail = tail[(nl + 1)..]; }
+                docSb.AppendLine().AppendLine("=== Log ===").Append(tail);
+            }
+            logText = Clip(docSb.ToString(), 24000);
+        }
+        catch { /* best effort */ }
+
+        sb.Append(",\"log\":").Append(string.IsNullOrEmpty(logText) ? "null" : JsonQ(logText));
+        sb.Append(",\"note\":").Append(JsonQ(note.Length > 1000 ? note[..1000] : note));
+        sb.Append('}');
+        return sb.ToString();
     }
 
     // ───────────────────────── modding forum & guide ─────────────────────────

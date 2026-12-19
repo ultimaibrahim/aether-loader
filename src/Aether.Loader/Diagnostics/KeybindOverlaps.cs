@@ -120,15 +120,18 @@ namespace Aether.Loader.Diagnostics
         private static bool IsLegacy(string fileId) => string.Equals(fileId, LegacySuiteConfig, StringComparison.OrdinalIgnoreCase);
 
         /// <summary>One line per key that two or more different owners bind.</summary>
-        public static IReadOnlyList<string> Describe(IEnumerable<KeybindBinding> bindings)
+        public static IReadOnlyList<string> Describe(IEnumerable<KeybindBinding> bindings, bool spanish = false)
         {
             var lines = new List<string>();
             foreach (var group in bindings.GroupBy(b => b.Key, StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
             {
                 if (group.Select(b => b.Owner).Distinct(StringComparer.OrdinalIgnoreCase).Count() < 2) continue;
                 string users = string.Join("; ", group.Select(b => $"{b.Owner} ({b.Section}.{b.Setting})"));
-                lines.Add($"Key {group.Key} is bound by more than one mod: {users}. Both may react when it is pressed; " +
-                          "rebind one of them in its config file if they clash.");
+                lines.Add(spanish
+                    ? $"La tecla {group.Key} está asignada por más de un mod: {users}. Ambos pueden responder al pulsarla; " +
+                      "cambia una en su archivo de configuración si se estorban."
+                    : $"Key {group.Key} is bound by more than one mod: {users}. Both may react when it is pressed; " +
+                      "rebind one of them in its config file if they clash.");
             }
             return lines;
         }
