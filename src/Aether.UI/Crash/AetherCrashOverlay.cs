@@ -48,10 +48,14 @@ namespace Aether.UI.Crash
             GUI.depth = -9999; // Absolute topmost UI layer
             var prevColor = GUI.color;
 
-            // 1. Warm Aether Ink full-screen dim backdrop (no legacy purple)
-            NanoSurface.FillRounded(new Rect(0, 0, Screen.width, Screen.height), new Color(0.025f, 0.016f, 0.014f, 0.90f * anim), 0f);
+            var pal = NanoBrand.ActivePalette;
+            float sh = pal.IsLight ? 0f : 0.3f;
 
-            // 2. Centered Aether Ink Squircle Crash Card (no decorative top stripe)
+            // 1. Backdrop dimmer matching active palette
+            NanoSurface.FillRounded(new Rect(0, 0, Screen.width, Screen.height),
+                pal.IsLight ? new Color(0.14f, 0.11f, 0.09f, 0.56f * anim) : new Color(0.025f, 0.016f, 0.014f, 0.88f * anim), 0f);
+
+            // 2. Centered Squircle Crash Card (no decorative top stripe)
             float cardWidth = Mathf.Min(800f, Screen.width - 40f);
             float cardHeight = Mathf.Min(580f, Screen.height - 40f);
             float cardX = (Screen.width - cardWidth) * 0.5f;
@@ -62,13 +66,11 @@ namespace Aether.UI.Crash
             {
                 if (Event.current.type == EventType.Repaint)
                 {
-                    NanoSurface.DrawDropShadow(cardRect, 14f, 0.95f * anim);
-                    NanoSurface.FillRoundedGradient(cardRect,
-                        new Color(0.095f, 0.072f, 0.062f, 0.98f),
-                        new Color(0.056f, 0.044f, 0.038f, 0.99f), 14f);
+                    NanoSurface.DrawDropShadow(cardRect, 14f, (pal.IsLight ? 0.35f : 0.92f) * anim);
+                    NanoSurface.FillRoundedGradient(cardRect, pal.PanelBgTop, pal.PanelBgBottom, 14f);
                     NanoSurface.FillRounded(new Rect(cardRect.x + 14f, cardRect.y + 1f, cardRect.width - 28f, 1f),
-                        new Color(1f, 0.92f, 0.88f, 0.12f), 0.5f);
-                    NanoSurface.StrokeRounded(cardRect, new Color(NanoBrand.Bad.r, NanoBrand.Bad.g, NanoBrand.Bad.b, 0.65f), 1.2f, 14f);
+                        pal.PanelSpecular, 0.5f);
+                    NanoSurface.StrokeRounded(cardRect, new Color(pal.Bad.r, pal.Bad.g, pal.Bad.b, 0.65f), 1.2f, 14f);
                 }
 
                 float padX = 24f;
@@ -83,22 +85,25 @@ namespace Aether.UI.Crash
                     hx += NanoBrand.DrawCube(hx, y + 4f, cubeH) + 10f;
 
                 NanoSurface.DrawCrispLabel(new Rect(hx, y, innerW - 140f, 30f),
-                    Tr("Aether Crash Guard", "Aether Crash Guard"), _titleStyle!, NanoBrand.PaperLight, 0.4f);
+                    Tr("Aether Crash Guard", "Aether Crash Guard"), _titleStyle!, pal.TextPrimary, sh);
 
+                Color badChipBg = pal.IsLight
+                    ? new Color(pal.Bad.r, pal.Bad.g, pal.Bad.b, 0.16f)
+                    : new Color(pal.Bad.r * 0.26f, pal.Bad.g * 0.18f, pal.Bad.b * 0.18f, 0.94f);
                 NanoSurface.DrawChip(new Rect(innerX + innerW - 112f, y + 4f, 112f, 22f),
                     Tr("INTERCEPTED", "INTERCEPTADO"), _chipStyle!,
-                    new Color(NanoBrand.Bad.r * 0.26f, NanoBrand.Bad.g * 0.18f, NanoBrand.Bad.b * 0.18f, 0.94f),
-                    new Color(NanoBrand.Bad.r, NanoBrand.Bad.g, NanoBrand.Bad.b, 0.72f),
-                    new Color(1f, 0.78f, 0.76f, 1f), 6f);
+                    badChipBg,
+                    new Color(pal.Bad.r, pal.Bad.g, pal.Bad.b, 0.72f),
+                    pal.IsLight ? pal.Bad : new Color(1f, 0.78f, 0.76f, 1f), 6f);
                 y += 32f;
 
                 NanoSurface.DrawCrispLabel(new Rect(innerX, y, innerW, 18f),
                     Tr("A fatal exception was intercepted before the game engine terminated abruptly.",
                        "Se interceptó una excepción fatal antes de que el motor de juego cerrara abruptamente."),
-                    _normalTextStyle!, NanoBrand.Mute, 0.25f);
+                    _normalTextStyle!, pal.TextMuted, sh);
                 y += 24f;
 
-                NanoSurface.FillRounded(new Rect(innerX, y, innerW, 1f), NanoBrand.Line, 0.5f);
+                NanoSurface.FillRounded(new Rect(innerX, y, innerW, 1f), pal.PanelBorder, 0.5f);
                 y += 12f;
 
                 // Culprit / Hook row
@@ -106,12 +111,15 @@ namespace Aether.UI.Crash
                     ? Tr("Unknown (native engine or external frame)", "Desconocido (motor nativo o frame externo)")
                     : report.BlamedMod;
                 NanoSurface.DrawCrispLabel(new Rect(innerX, y + 2f, 132f, 20f),
-                    Tr("SUSPECTED MOD", "MÓDULO INVOLUCRADO"), _subtextStyle!, NanoBrand.Mute, 0.2f);
+                    Tr("SUSPECTED MOD", "MÓDULO INVOLUCRADO"), _subtextStyle!, pal.TextMuted, sh);
 
                 _measure.text = blamedText;
                 float culpritW = Mathf.Clamp(_chipStyle!.CalcSize(_measure).x + 22f, 110f, innerW - 142f);
+                Color accChipBg = pal.IsLight
+                    ? new Color(pal.Accent.r, pal.Accent.g, pal.Accent.b, 0.16f)
+                    : Color.Lerp(pal.PanelSlotBg, pal.Accent, 0.22f);
                 NanoSurface.DrawChip(new Rect(innerX + 138f, y, culpritW, 22f), blamedText, _chipStyle!,
-                    new Color(0.24f, 0.14f, 0.09f, 0.94f), NanoBrand.Ember, NanoBrand.EmberSoft, 6f);
+                    accChipBg, pal.Accent, pal.IsLight ? pal.AccentDeep : pal.AccentSoft, 6f);
 
                 if (!string.IsNullOrWhiteSpace(report.HookName))
                 {
@@ -120,33 +128,35 @@ namespace Aether.UI.Crash
                     if (hookAvail > 90f)
                     {
                         NanoSurface.DrawCrispLabel(new Rect(hookX, y + 2f, hookAvail, 20f),
-                            $"Hook: {report.HookName}", _subtextStyle!, NanoBrand.Mute, 0.2f);
+                            $"Hook: {report.HookName}", _subtextStyle!, pal.TextMuted, sh);
                     }
                 }
                 y += 30f;
 
                 // Exception headline
                 string exHeadline = $"{report.ExceptionType}: {report.Message}";
-                NanoSurface.DrawCrispLabel(new Rect(innerX, y, innerW, 22f), exHeadline, _headerStyle!, NanoBrand.PaperLight, 0.35f);
+                NanoSurface.DrawCrispLabel(new Rect(innerX, y, innerW, 22f), exHeadline, _headerStyle!, pal.TextPrimary, sh);
                 y += 26f;
 
                 // Stack trace inside debossed slot with custom Aether scrollbar
                 NanoSurface.DrawCrispLabel(new Rect(innerX, y, innerW, 16f),
-                    Tr("CALL STACK", "PILA DE LLAMADAS (STACK TRACE)"), _subtextStyle!, NanoBrand.Mute, 0.2f);
+                    Tr("CALL STACK", "PILA DE LLAMADAS (STACK TRACE)"), _subtextStyle!, pal.TextMuted, sh);
                 y += 18f;
 
                 float stackH = 166f;
                 Rect stackBox = new Rect(innerX, y, innerW, stackH);
-                NanoSurface.DrawDebossedSlot(stackBox, new Color(0.036f, 0.028f, 0.023f, 0.94f), NanoBrand.Line, 9f);
+                NanoSurface.DrawDebossedSlot(stackBox, pal.PanelSlotBg, pal.PanelSlotBorder, 9f);
 
                 Rect stackInner = new Rect(stackBox.x + 8f, stackBox.y + 6f, stackBox.width - 16f, stackBox.height - 12f);
                 string stackText = string.IsNullOrEmpty(report.StackTrace) ? "(no stack trace)" : report.StackTrace;
+                _stackStyle!.normal.textColor = pal.TextPrimary;
+                _stackStyle.focused.textColor = pal.TextPrimary;
                 _measure.text = stackText;
-                float stackContentH = Mathf.Max(stackInner.height, _stackStyle!.CalcHeight(_measure, Mathf.Max(120f, stackInner.width - 16f)) + 10f);
+                float stackContentH = Mathf.Max(stackInner.height, _stackStyle.CalcHeight(_measure, Mathf.Max(120f, stackInner.width - 16f)) + 10f);
                 _stackScroll = NanoSurface.BeginScrollView(stackInner, _stackScroll, stackContentH, out float stackTextW);
                 try
                 {
-                    GUI.TextArea(new Rect(0f, 0f, stackTextW, stackContentH), stackText, _stackStyle!);
+                    GUI.TextArea(new Rect(0f, 0f, stackTextW, stackContentH), stackText, _stackStyle);
                 }
                 finally
                 {
@@ -156,13 +166,15 @@ namespace Aether.UI.Crash
 
                 // Saved report path in debossed slot
                 NanoSurface.DrawCrispLabel(new Rect(innerX, y, innerW, 16f),
-                    Tr("SAVED REPORT", "REGISTRO DETALLADO GUARDADO EN"), _subtextStyle!, NanoBrand.Mute, 0.2f);
+                    Tr("SAVED REPORT", "REGISTRO DETALLADO GUARDADO EN"), _subtextStyle!, pal.TextMuted, sh);
                 y += 18f;
 
                 string displayPath = report.SavedFilePath ?? "crash-reports/";
                 Rect pathBox = new Rect(innerX, y, innerW, 28f);
-                NanoSurface.DrawDebossedSlot(pathBox, new Color(0.042f, 0.034f, 0.028f, 0.94f), NanoBrand.Line, 7f);
-                GUI.TextField(new Rect(pathBox.x + 6f, pathBox.y + 3f, pathBox.width - 12f, pathBox.height - 6f), displayPath, _pathStyle!);
+                NanoSurface.DrawDebossedSlot(pathBox, pal.PanelSlotBg, pal.PanelSlotBorder, 7f);
+                _pathStyle!.normal.textColor = pal.IsLight ? pal.AccentDeep : pal.AccentSoft;
+                _pathStyle.focused.textColor = pal.TextPrimary;
+                GUI.TextField(new Rect(pathBox.x + 6f, pathBox.y + 3f, pathBox.width - 12f, pathBox.height - 6f), displayPath, _pathStyle);
                 y += 36f;
 
                 // Problem report send row + auto-send preference
@@ -172,13 +184,13 @@ namespace Aether.UI.Crash
                 if (Time.unscaledTime - _statusNoticeTime < 3.0f && !string.IsNullOrEmpty(_statusNotice))
                 {
                     NanoSurface.DrawCrispLabel(new Rect(innerX, y + 2f, innerW, 18f),
-                        _statusNotice, _subtextStyle!, NanoBrand.Ok, 0.25f);
+                        _statusNotice, _subtextStyle!, pal.Ok, sh);
                 }
 
                 // Bottom action bar
                 float btnH = 34f;
                 float btnY = cardY + cardHeight - btnH - 18f;
-                NanoSurface.FillRounded(new Rect(innerX, btnY - 10f, innerW, 1f), NanoBrand.Line, 0.5f);
+                NanoSurface.FillRounded(new Rect(innerX, btnY - 10f, innerW, 1f), pal.PanelBorder, 0.5f);
 
                 if (NanoSurface.DrawActionButton(new Rect(innerX, btnY, 152f, btnH), Tr("Copy path", "Copiar ruta"), true))
                 {

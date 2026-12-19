@@ -51,6 +51,9 @@ namespace Aether.Loader.Discovery
         /// <summary>Optional path (relative to the mod DLL) or embedded resource name for a PNG mod icon (e.g. <c>"icon.png"</c>).</summary>
         public string? Icon { get; set; }
 
+        /// <summary>Where the mod runs: <c>"client"</c> (default), <c>"server"</c>, or <c>"both"</c> (required on both sides in multiplayer).</summary>
+        public string? Environment { get; set; }
+
         /// <summary>Comma/semicolon list: <c>mod_id@semver-range</c>. Example: <c>aether_ui@1.0.0</c>.</summary>
         public string? Depends { get; set; }
 
